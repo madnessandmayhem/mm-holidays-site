@@ -294,7 +294,7 @@ const validateForm = (formState: FormState): FormikErrors<FormState> => {
     formState.childDobDay,
   )
   if (dob !== null) {
-    const schoolYear = getSchoolYear(dob, 2026)
+    const schoolYear = getSchoolYear(dob, 2027)
     const camp = getCampFromSchoolYearAndWeek(formState.campChoice, schoolYear)
     if (camp === "Ineligible") {
       errors.childDobYear = `Unfortunately, Week ${formState.campChoice} cannot accommodate young people of this age. Please choose a different week, or contact us.`
@@ -574,7 +574,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
           values.childDobMonth,
           values.childDobDay,
         )
-        const schoolYear = dob != null ? getSchoolYear(dob, 2026) : null
+        const schoolYear = dob != null ? getSchoolYear(dob, 2027) : null
         const inferredCamp =
           schoolYear != null
             ? getCampFromSchoolYearAndWeek(values.campChoice, schoolYear)
@@ -611,20 +611,20 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
                 options={[
                   {
                     value: "1",
-                    label: "Week 1 (waiting list only)",
-                    subtitle: "Sat 25th July – Sat 1st August 2026",
+                    label: "Week 1",
+                    subtitle: "Sat 24th – Sat 31st July 2027",
                     disabled: false,
                   },
                   {
                     value: "2",
-                    label: "Week 2 (Madness 12-14s available, others waiting list)",
-                    subtitle: "Sat 1st – Sat 8th August 2026",
+                    label: "Week 2",
+                    subtitle: "Sat 31st July – Sat 7th August 2027",
                     disabled: false,
                   },
                   {
                     value: "3",
                     label: "Week 3",
-                    subtitle: "Sat 8th – Sat 15th August 2026",
+                    subtitle: "Sat 7th – Sat 14th August 2027",
                     disabled: false,
                   },
                 ]}
@@ -1091,7 +1091,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
               <p>
                 I agree to the Booking Terms &amp; Conditions. I support and
                 approve my son/daughter/ward taking part in this holiday. I
-                agree to pay any outstanding balance by 31st May 2026.
+                agree to pay any outstanding balance by 31st May 2027.
               </p>
               <FieldCheckbox
                 fieldName="parentConfirmation"
@@ -1100,6 +1100,15 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
               />
             </section>
             <section css="margin-top: 3em;">
+              <p>
+                <strong>
+                  PLEASE NOTE BY CLICKING BELOW YOU ARE APPLYING FOR A PLACE AT
+                  M+M. THE PLACE IS NOT YET CONFIRMED. WE AIM TO RESPOND
+                  CONFIRMING A PLACE IS AVAILABLE WITHIN 10 DAYS. PLEASE NOTE
+                  M+M HOLIDAYS IS ENTIRELY VOLUNTEER RUN AND DURING BUSY PERIODS
+                  THIS MAY TAKE SLIGHTLY LONGER. THANK YOU FOR YOUR PATIENCE.
+                </strong>
+              </p>
               <div>
                 <SubmitButton disabled={isSubmitting}>
                   {isSubmitting ? "Loading..." : "Submit"}

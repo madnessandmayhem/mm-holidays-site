@@ -211,7 +211,7 @@ export const handleLogic = async (
       camperDob: `${params.childDobYear}-${params.childDobMonth}-${params.childDobDay}`,
     })
     await emailClient.sendEmail({
-      subject: "Thank you for applying for a place at M+M 2026",
+      subject: "Your application for M+M Holidays has been received.",
       html,
       toAddresses: [confirmationEmailAddress],
     })

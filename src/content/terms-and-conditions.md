@@ -7,7 +7,7 @@ theme: "light"
 ## 1. How do I book a place at Max, Madness or Mayhem?
 You can [book online](/booking). Applications will be dealt with on a date-received priority basis, and you will receive an email of confirmation regarding your booking once it has been processed.
 
-Once your place is confirmed, we will require a deposit of £40 within two weeks or your place will be cancelled. The balance of the holiday fees is due by 31st May 2026.
+Once your place is confirmed, we will require a deposit of £40 within two weeks or your place will be cancelled. The balance of the holiday fees is due by 31st May 2027.
 
 The bank details are:
 - Madness and Mayhem Trust CIO
