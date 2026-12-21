@@ -14,7 +14,7 @@ const CamperEmail: FC<CamperEmailProps> = ({
   camperFullName,
   camperDob,
 }) => {
-  const price = week === "3" ? 299 : 320
+  const price = 320
   return (
     <body>
       <p>

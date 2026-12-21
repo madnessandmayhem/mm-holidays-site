@@ -466,22 +466,12 @@ const getSchoolYear = (dob: Date, yearOfCamp: number): number => {
   return schoolYear
 }
 
-type CampType = "Max" | "Madness" | "Madness+" | "Mayhem" | "Ineligible"
+type CampType = "Max" | "Madness" | "Mayhem" | "Ineligible"
 
 const getCampFromSchoolYearAndWeek = (
-  week: "1" | "2" | "3",
+  _week: "1" | "2" | "3",
   schoolYear: number,
 ): CampType => {
-  if (week === "3") {
-    if (schoolYear >= 4 && schoolYear <= 6) {
-      return "Max"
-    } else if (schoolYear >= 7 && schoolYear <= 11) {
-      return "Madness+"
-    } else {
-      return "Ineligible"
-    }
-  }
-
   if (schoolYear >= 4 && schoolYear <= 6) {
     return "Max"
   } else if (schoolYear >= 7 && schoolYear <= 9) {
@@ -494,14 +484,13 @@ const getCampFromSchoolYearAndWeek = (
 }
 
 const getPrice = (
-  week: "1" | "2" | "3",
+  _week: "1" | "2" | "3",
   camp: CampType | null,
   gender: "Male" | "Female",
 ): number => {
   if (camp === null || camp === "Ineligible") {
     return 320
   }
-  if (week === "3") return 299
   if (camp === "Mayhem" && gender === "Male") return 255
   return 320
 }
@@ -1056,21 +1045,20 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
             <section>
               <h2>Mobile phone declaration</h2>
               <p>
-                Max (9-11s) and Madness (12-14s) (and all ages on Week 3) are
-                mobile phone free holidays. We are keen to protect the young
-                people attending our holidays from the pressures and
-                distractions that mobile phones can bring, whilst fully
-                embracing all that a week away together offers. Should you need
-                to contact your child in an emergency, you will have a
-                leader&apos;s number that you can call. Similarly, we are able
-                to arrange for your child to call you using a leader&apos;s
-                phone.
+                Max (9-11s) and Madness (12-14s) are mobile phone free holidays.
+                We are keen to protect the young people attending our holidays
+                from the pressures and distractions that mobile phones can
+                bring, whilst fully embracing all that a week away together
+                offers. Should you need to contact your child in an emergency,
+                you will have a leader&apos;s number that you can call.
+                Similarly, we are able to arrange for your child to call you
+                using a leader&apos;s phone.
               </p>
               <p>
-                On Weeks 1+2, Mayhem (15-18s) may use their phones at designated
-                times, but are expected to switch off and store their phones for
-                the rest of the time. Phones are taken in overnight and returned
-                the following day. Leaders have permission to remove phones if
+                Mayhem (15-18s) may use their phones at designated times, but
+                are expected to switch off and store their phones for the rest
+                of the time. Phones are taken in overnight and returned the
+                following day. Leaders have permission to remove phones if
                 needed.
               </p>
               <p>
@@ -1102,11 +1090,11 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
             <section css="margin-top: 3em;">
               <p>
                 <strong>
-                  PLEASE NOTE BY CLICKING BELOW YOU ARE APPLYING FOR A PLACE AT
-                  M+M. THE PLACE IS NOT YET CONFIRMED. WE AIM TO RESPOND
-                  CONFIRMING A PLACE IS AVAILABLE WITHIN 10 DAYS. PLEASE NOTE
-                  M+M HOLIDAYS IS ENTIRELY VOLUNTEER RUN AND DURING BUSY PERIODS
-                  THIS MAY TAKE SLIGHTLY LONGER. THANK YOU FOR YOUR PATIENCE.
+                  Please note: by clicking below you are applying for a place at
+                  M+M. The place is not yet confirmed. We aim to respond
+                  confirming a place is available within 10 days. Please note
+                  M+M Holidays is entirely volunteer run and during busy periods
+                  this may take slightly longer. Thank you for your patience.
                 </strong>
               </p>
               <div>
