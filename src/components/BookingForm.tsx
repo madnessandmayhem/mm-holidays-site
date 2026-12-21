@@ -295,9 +295,10 @@ const validateForm = (formState: FormState): FormikErrors<FormState> => {
   )
   if (dob !== null) {
     const schoolYear = getSchoolYear(dob, 2027)
-    const camp = getCampFromSchoolYearAndWeek(formState.campChoice, schoolYear)
+    const camp = getCampFromSchoolYear(schoolYear)
     if (camp === "Ineligible") {
-      errors.childDobYear = `Unfortunately, Week ${formState.campChoice} cannot accommodate young people of this age. Please choose a different week, or contact us.`
+      errors.childDobYear =
+        "Unfortunately, M+M cannot accommodate young people of this age. Please contact us if you think this is a mistake."
     }
   }
 
@@ -468,10 +469,7 @@ const getSchoolYear = (dob: Date, yearOfCamp: number): number => {
 
 type CampType = "Max" | "Madness" | "Mayhem" | "Ineligible"
 
-const getCampFromSchoolYearAndWeek = (
-  _week: "1" | "2" | "3",
-  schoolYear: number,
-): CampType => {
+const getCampFromSchoolYear = (schoolYear: number): CampType => {
   if (schoolYear >= 4 && schoolYear <= 6) {
     return "Max"
   } else if (schoolYear >= 7 && schoolYear <= 9) {
@@ -483,11 +481,7 @@ const getCampFromSchoolYearAndWeek = (
   }
 }
 
-const getPrice = (
-  _week: "1" | "2" | "3",
-  camp: CampType | null,
-  gender: "Male" | "Female",
-): number => {
+const getPrice = (camp: CampType | null, gender: "Male" | "Female"): number => {
   if (camp === null || camp === "Ineligible") {
     return 320
   }
@@ -565,9 +559,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
         )
         const schoolYear = dob != null ? getSchoolYear(dob, 2027) : null
         const inferredCamp =
-          schoolYear != null
-            ? getCampFromSchoolYearAndWeek(values.campChoice, schoolYear)
-            : null
+          schoolYear != null ? getCampFromSchoolYear(schoolYear) : null
         const age = calculateAge(
           values.childDobYear,
           values.childDobMonth,
@@ -576,7 +568,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
         )
         const hideParentSection = age !== null && age >= 18
         const displayParentSection = !hideParentSection
-        const price = getPrice(values.campChoice, inferredCamp, values.gender)
+        const price = getPrice(inferredCamp, values.gender)
         return (
           <form
             style={{ marginBottom: "1em" }}

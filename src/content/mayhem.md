@@ -8,7 +8,6 @@ price: £320/£255
 sections: []
 hero: ../images/_DSC4103.JPG
 heroAltText: Mayhem campers and leaders at the last night party.
-shouldShowWeek3: true
 ---
 
 <br/>
