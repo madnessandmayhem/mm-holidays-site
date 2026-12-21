@@ -14,10 +14,16 @@ const CamperEmail: FC<CamperEmailProps> = ({
   camperFullName,
   camperDob,
 }) => {
-  const price = week === "3" ? 299 : 320
+  const price = 320
   return (
     <body>
-      <p>We&apos;re delighted you have applied to come to M+M 2026.</p>
+      <p>
+        <strong>
+          Please note this email is not confirmation of a place. We aim to
+          confirm availability of a place within 10 days.
+        </strong>
+      </p>
+      <p>We&apos;re delighted you have applied to come to M+M 2027.</p>
       <p>Key details:</p>
       <ul>
         <li>Camper name: {camperFullName}</li>
@@ -43,7 +49,7 @@ const CamperEmail: FC<CamperEmailProps> = ({
         Reference: your child&apos;s name and the week they are attending (eg, J
         Webster 3)
         <br />
-        The full balance is due by 31st May 2026.
+        The full balance is due by 31st May 2027.
       </p>
       <p>
         We will continue to send important information via email. Therefore,

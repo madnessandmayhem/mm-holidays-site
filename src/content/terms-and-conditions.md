@@ -7,7 +7,7 @@ theme: "light"
 ## 1. How do I book a place at Max, Madness or Mayhem?
 You can [book online](/booking). Applications will be dealt with on a date-received priority basis, and you will receive an email of confirmation regarding your booking once it has been processed.
 
-Once your place is confirmed, we will require a deposit of £40 within two weeks or your place will be cancelled. The balance of the holiday fees is due by 31st May 2026.
+Once your place is confirmed, we will require a deposit of £40 within two weeks or your place will be cancelled. The balance of the holiday fees is due by 31st May 2027.
 
 The bank details are:
 - Madness and Mayhem Trust CIO
@@ -62,9 +62,9 @@ M+M Holidays is run by an experienced adult team of committed Christians who sig
 It is expected that campers at a Madness and Mayhem Holiday will participate, as they are able, in the holiday including the teaching sessions. We expect reasonable behaviour throughout the holiday. Anyone who grossly or repeatedly misbehaves will be sent home. Smoking (including vaping) and alcohol are NOT permitted on Madness and Mayhem Holidays. In the unlikely event of anyone being caught in possession of controlled drugs, they will automatically be referred to the police. Collection from the holiday will be the responsibility, and at the expense, of the parent/carer. Parents will be required to pay for deliberate damage caused by their children. If a child is sent home from the holiday, no refund will be given.
 
 ## 15. Mobile Phones
-Max (9-11s) and Madness (12-14s) (and all ages on Week 3) are mobile phone free holidays. We are keen to protect the young people attending our holidays from the pressures and distractions that mobile phones can bring, whilst fully embracing all that a week away together offers. Should you need to contact your child in an emergency, you will have a leader’s number that you can call. Similarly, we are able to arrange for your child to call you using a leader’s phone.
+Max (9-11s) and Madness (12-14s) are mobile phone free holidays. We are keen to protect the young people attending our holidays from the pressures and distractions that mobile phones can bring, whilst fully embracing all that a week away together offers. Should you need to contact your child in an emergency, you will have a leader’s number that you can call. Similarly, we are able to arrange for your child to call you using a leader’s phone.
 
-On Week 1+2, Mayhem (15-18s) may use their phones at designated times, but are expected to switch off and store their phones for the rest of the time. Phones are taken in overnight and returned the following day. Leaders have permission to remove phones if needed. 
+Mayhem (15-18s) may use their phones at designated times, but are expected to switch off and store their phones for the rest of the time. Phones are taken in overnight and returned the following day. Leaders have permission to remove phones if needed. 
 
 ## 16. Data Protection
 M+M Holidays complies with their Data Protection Policy. We will treat the information given on the booking form in total confidence (except as required by law) and store it in full accordance with the Data Protection Act 2018. It will be kept so that we can provide you with the information and services that best match your requirements and preferences. We may take videos and photographs of holiday activities and, unless permission has been declined on the application form, these may appear in future publicity or other materials produced by M+M Holidays. 

@@ -294,10 +294,11 @@ const validateForm = (formState: FormState): FormikErrors<FormState> => {
     formState.childDobDay,
   )
   if (dob !== null) {
-    const schoolYear = getSchoolYear(dob, 2026)
-    const camp = getCampFromSchoolYearAndWeek(formState.campChoice, schoolYear)
+    const schoolYear = getSchoolYear(dob, 2027)
+    const camp = getCampFromSchoolYear(schoolYear)
     if (camp === "Ineligible") {
-      errors.childDobYear = `Unfortunately, Week ${formState.campChoice} cannot accommodate young people of this age. Please choose a different week, or contact us.`
+      errors.childDobYear =
+        "Unfortunately, M+M cannot accommodate young people of this age. Please contact us if you think this is a mistake."
     }
   }
 
@@ -466,22 +467,9 @@ const getSchoolYear = (dob: Date, yearOfCamp: number): number => {
   return schoolYear
 }
 
-type CampType = "Max" | "Madness" | "Madness+" | "Mayhem" | "Ineligible"
+type CampType = "Max" | "Madness" | "Mayhem" | "Ineligible"
 
-const getCampFromSchoolYearAndWeek = (
-  week: "1" | "2" | "3",
-  schoolYear: number,
-): CampType => {
-  if (week === "3") {
-    if (schoolYear >= 4 && schoolYear <= 6) {
-      return "Max"
-    } else if (schoolYear >= 7 && schoolYear <= 11) {
-      return "Madness+"
-    } else {
-      return "Ineligible"
-    }
-  }
-
+const getCampFromSchoolYear = (schoolYear: number): CampType => {
   if (schoolYear >= 4 && schoolYear <= 6) {
     return "Max"
   } else if (schoolYear >= 7 && schoolYear <= 9) {
@@ -493,15 +481,10 @@ const getCampFromSchoolYearAndWeek = (
   }
 }
 
-const getPrice = (
-  week: "1" | "2" | "3",
-  camp: CampType | null,
-  gender: "Male" | "Female",
-): number => {
+const getPrice = (camp: CampType | null, gender: "Male" | "Female"): number => {
   if (camp === null || camp === "Ineligible") {
     return 320
   }
-  if (week === "3") return 299
   if (camp === "Mayhem" && gender === "Male") return 255
   return 320
 }
@@ -574,11 +557,9 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
           values.childDobMonth,
           values.childDobDay,
         )
-        const schoolYear = dob != null ? getSchoolYear(dob, 2026) : null
+        const schoolYear = dob != null ? getSchoolYear(dob, 2027) : null
         const inferredCamp =
-          schoolYear != null
-            ? getCampFromSchoolYearAndWeek(values.campChoice, schoolYear)
-            : null
+          schoolYear != null ? getCampFromSchoolYear(schoolYear) : null
         const age = calculateAge(
           values.childDobYear,
           values.childDobMonth,
@@ -587,7 +568,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
         )
         const hideParentSection = age !== null && age >= 18
         const displayParentSection = !hideParentSection
-        const price = getPrice(values.campChoice, inferredCamp, values.gender)
+        const price = getPrice(inferredCamp, values.gender)
         return (
           <form
             style={{ marginBottom: "1em" }}
@@ -611,20 +592,20 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
                 options={[
                   {
                     value: "1",
-                    label: "Week 1 (waiting list only)",
-                    subtitle: "Sat 25th July – Sat 1st August 2026",
+                    label: "Week 1",
+                    subtitle: "Sat 24th – Sat 31st July 2027",
                     disabled: false,
                   },
                   {
                     value: "2",
-                    label: "Week 2 (Madness 12-14s available, others waiting list)",
-                    subtitle: "Sat 1st – Sat 8th August 2026",
+                    label: "Week 2",
+                    subtitle: "Sat 31st July – Sat 7th August 2027",
                     disabled: false,
                   },
                   {
                     value: "3",
                     label: "Week 3",
-                    subtitle: "Sat 8th – Sat 15th August 2026",
+                    subtitle: "Sat 7th – Sat 14th August 2027",
                     disabled: false,
                   },
                 ]}
@@ -1056,21 +1037,20 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
             <section>
               <h2>Mobile phone declaration</h2>
               <p>
-                Max (9-11s) and Madness (12-14s) (and all ages on Week 3) are
-                mobile phone free holidays. We are keen to protect the young
-                people attending our holidays from the pressures and
-                distractions that mobile phones can bring, whilst fully
-                embracing all that a week away together offers. Should you need
-                to contact your child in an emergency, you will have a
-                leader&apos;s number that you can call. Similarly, we are able
-                to arrange for your child to call you using a leader&apos;s
-                phone.
+                Max (9-11s) and Madness (12-14s) are mobile phone free holidays.
+                We are keen to protect the young people attending our holidays
+                from the pressures and distractions that mobile phones can
+                bring, whilst fully embracing all that a week away together
+                offers. Should you need to contact your child in an emergency,
+                you will have a leader&apos;s number that you can call.
+                Similarly, we are able to arrange for your child to call you
+                using a leader&apos;s phone.
               </p>
               <p>
-                On Weeks 1+2, Mayhem (15-18s) may use their phones at designated
-                times, but are expected to switch off and store their phones for
-                the rest of the time. Phones are taken in overnight and returned
-                the following day. Leaders have permission to remove phones if
+                Mayhem (15-18s) may use their phones at designated times, but
+                are expected to switch off and store their phones for the rest
+                of the time. Phones are taken in overnight and returned the
+                following day. Leaders have permission to remove phones if
                 needed.
               </p>
               <p>
@@ -1091,7 +1071,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
               <p>
                 I agree to the Booking Terms &amp; Conditions. I support and
                 approve my son/daughter/ward taking part in this holiday. I
-                agree to pay any outstanding balance by 31st May 2026.
+                agree to pay any outstanding balance by 31st May 2027.
               </p>
               <FieldCheckbox
                 fieldName="parentConfirmation"
@@ -1100,6 +1080,15 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
               />
             </section>
             <section css="margin-top: 3em;">
+              <p>
+                <strong>
+                  Please note: by clicking below you are applying for a place at
+                  M+M. The place is not yet confirmed. We aim to respond
+                  confirming a place is available within 10 days. Please note
+                  M+M Holidays is entirely volunteer run and during busy periods
+                  this may take slightly longer. Thank you for your patience.
+                </strong>
+              </p>
               <div>
                 <SubmitButton disabled={isSubmitting}>
                   {isSubmitting ? "Loading..." : "Submit"}

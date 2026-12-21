@@ -74,7 +74,7 @@ const Booking: FC<Props> = ({ data }: Props) => {
     >
       {booked && (
         <>
-          <h2>Thank you for applying to M+M 2026!</h2>
+          <h2>Thank you for applying to M+M 2027!</h2>
           <p>
             We&apos;ve received your application. Please check your inbox for a
             confirmation email and{" "}
@@ -133,16 +133,16 @@ const Booking: FC<Props> = ({ data }: Props) => {
               </tr>
               <tr>
                 <td>Week 3</td>
-                <td>£299</td>
-                <td colSpan={2}>£299 (Madness+, 12-16)</td>
+                <td>£320</td>
+                <td>£320</td>
+                <td>£320 (girls) / £255* (boys)</td>
               </tr>
             </tbody>
           </PricingTable>
           <p css="font-size: 1em; margin-bottom: 2em;">
-            *On Weeks 1+2, Mayhem boys will be accommodated in bell tents. To
-            reflect that the boys will be camping, the price is reduced to £255
-            for Mayhem boys. Full details can be found{" "}
-            <Link to="/mayhem">here</Link>.
+            *Mayhem boys will be accommodated in bell tents. To reflect that the
+            boys will be camping, the price is reduced to £255 for Mayhem boys.
+            Full details can be found <Link to="/mayhem">here</Link>.
           </p>
           <BookingForm
             onComplete={formState => {
