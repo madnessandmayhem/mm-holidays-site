@@ -1,10 +1,12 @@
 {
-  "include": ["src", "functions", "types"],
+  "include": ["src", "functions", "tests", "types"],
   "exclude": [
     "node_modules/@types/react-native/globals.d.ts",
     "node_modules/theme-ui/dist/index.d.ts"
   ],
   "compilerOptions": {
+    "target": "es2019",
+    "moduleResolution": "node",
     "lib": ["dom", "esnext"],
     "importHelpers": true,
     "declaration": true,
