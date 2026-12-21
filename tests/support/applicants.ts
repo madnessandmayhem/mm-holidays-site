@@ -60,3 +60,16 @@ export const withDateOfBirth = (
   ...applicant,
   child: { ...applicant.child, dob: { day, month, year } },
 })
+
+/** Born 4 Jan 2009: turns 18 on the day bookings open, school year 13. */
+export const anEighteenYearOld = (): Applicant =>
+  withDateOfBirth(aMadnessBoy(), "4", "1", "2009")
+
+/** Born 5 Jan 2009: one day short of 18, so still needs a parent/carer. */
+export const aSeventeenYearOld = (): Applicant =>
+  withDateOfBirth(aMadnessBoy(), "5", "1", "2009")
+
+export const withSex = (
+  applicant: Applicant,
+  sex: "Male" | "Female",
+): Applicant => ({ ...applicant, child: { ...applicant.child, sex } })

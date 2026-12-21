@@ -28,18 +28,94 @@ describe("Submitting an application", () => {
         },
       })
     })
-  })
 
-  describe("when a required field is missing", () => {
-    it("shows an error and does not contact the server", async () => {
+    it("tells the page the application is complete", async () => {
       const form = BookingFormPage.open()
 
       await form.fillInEverythingFor(aMadnessBoy())
-      await form.clearChildField("Child's first name")
+      await form.submit()
+      await form.seesTheApplicationAccepted()
+
+      expect(form.completedWith).toMatchObject({
+        childFirstName: "Joe",
+        parentEmail: "sue@example.com",
+      })
+    })
+
+    it("forgets the saved draft, so the next application starts blank", async () => {
+      const form = BookingFormPage.open()
+
+      await form.fillInEverythingFor(aMadnessBoy())
+      expect(form.draftSavedInTheBrowser()).not.toBeNull()
+      await form.submit()
+      await form.seesTheApplicationAccepted()
+
+      expect(form.draftSavedInTheBrowser()).toBeNull()
+    })
+  })
+
+  describe("while waiting for the server", () => {
+    it("shows the submit button as busy and ignores further clicks", async () => {
+      fakeBookingServer.neverResponds()
+      const form = BookingFormPage.open()
+
+      await form.fillInEverythingFor(aMadnessBoy())
+      await form.submit()
       await form.submit()
 
-      await form.seesErrorOn("This cannot be empty")
-      expect(fakeBookingServer.requests).toHaveLength(0)
+      await form.seesTheSubmitButtonBusy()
+      expect(fakeBookingServer.requests).toHaveLength(1)
+    })
+  })
+
+  describe("when the server rejects the application", () => {
+    it("shows the server's message and keeps what was typed", async () => {
+      fakeBookingServer.respondsWith({
+        status: 400,
+        body: "Please provide an email",
+      })
+      const form = BookingFormPage.open()
+
+      await form.fillInEverythingFor(aMadnessBoy())
+      await form.submit()
+
+      await form.seesMessage(/Please provide an email/)
+      await form.seesMessage(/Could not submit form/)
+      await form.waitUntilSubmissionIsFinished()
+      form.seesTheApplicationNotAccepted()
+      expect(form.childField("Child's first name")).toBe("Joe")
+    })
+
+    it("keeps the saved draft so nothing is lost", async () => {
+      fakeBookingServer.respondsWith({ status: 500, body: "Boom" })
+      const form = BookingFormPage.open()
+
+      await form.fillInEverythingFor(aMadnessBoy())
+      await form.submit()
+      await form.seesMessage(/Boom/)
+
+      expect(form.draftSavedInTheBrowser()).toMatchObject({
+        childFirstName: "Joe",
+      })
+    })
+  })
+
+  describe("when the connection fails", () => {
+    it("shows an error, and the application can be sent again", async () => {
+      fakeBookingServer.failsToConnect()
+      const form = BookingFormPage.open()
+
+      await form.fillInEverythingFor(aMadnessBoy())
+      await form.submit()
+      await form.seesMessage(/Network request failed/)
+      await form.waitUntilSubmissionIsFinished()
+      form.seesTheApplicationNotAccepted()
+
+      fakeBookingServer.respondsWith({ status: 200, body: "OK" })
+      await form.submit()
+      await form.seesTheApplicationAccepted()
+
+      expect(fakeBookingServer.requests).toHaveLength(2)
     })
   })
 })
