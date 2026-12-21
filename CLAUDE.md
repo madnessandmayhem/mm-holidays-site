@@ -1,0 +1,27 @@
+# M+M Holidays site
+
+Gatsby (React + TypeScript) marketing/booking site, with the booking handler in `functions/` (Netlify functions) that writes to Google Sheets and sends emails.
+
+## Commands
+
+- `yarn lint` – runs `tsc`, ESLint and Prettier checks. This is what CI runs; it must pass.
+- `yarn format` – fixes Prettier formatting. Run it before committing.
+- `yarn build` – production build (needs `DEPLOY_URL` set, e.g. `DEPLOY_URL=http://localhost:9000`).
+
+## Your job after pushing: get the PR green
+
+Pushing is not the end of a task. After every push to a PR branch:
+
+1. Watch the PR's GitHub Actions run (`gh api repos/madnessandmayhem/mm-holidays-site/actions/runs?branch=<branch>`, then the job logs) until it finishes.
+2. If it fails, read the logs, fix the cause, run `yarn lint` locally and push again. Repeat until it is green.
+3. Never skip, disable or delete a failing check or test to get green. Fix the code or the test.
+4. Only tell the user the work is done once CI is green on the latest commit. Say so explicitly, or say what is still red and why.
+
+Run `yarn lint` locally before every push so CI failures are rare.
+
+## Repo notes
+
+- Branch protection requires the `build` CI check to pass before merging to `master`. Do not try to work around it.
+- `ENABLE_BOOKING` in `src/constants/index.ts` controls whether the booking form is shown (`/booking/?preview` always shows it).
+- `GOOGLE_SPREADSHEET_ID` and other secrets are Netlify environment variables, not in the repo.
+- Camp dates live in `campWeeks` in `gatsby-config.js`. The booking form's dates and school-year calculation are in `src/components/BookingForm.tsx` and must be rolled forward each year, along with the "balance due" dates in the form, email and Terms & Conditions.
