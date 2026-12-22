@@ -6,6 +6,3 @@ functions = "./functions"
 [context."claude/wonderful-mccarthy-ibx5q0"]
 command = "cd astro && yarn install --frozen-lockfile && yarn build && cp netlify-headers dist/_headers"
 publish = "astro/dist"
-
-[context."claude/wonderful-mccarthy-ibx5q0".environment]
-NODE_VERSION = "22.24.0"

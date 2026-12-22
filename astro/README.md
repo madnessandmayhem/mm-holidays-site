@@ -5,7 +5,7 @@ one that is deployed.
 
 ## Run it
 
-Astro needs a newer Node than the Gatsby site: use the version in `astro/.nvmrc`.
+Astro needs Node 22.23.4 or later: use the version in the root `.nvmrc`.
 From the repository root, then in `astro/`:
 
 ```bash
