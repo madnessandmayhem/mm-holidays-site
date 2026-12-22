@@ -146,8 +146,22 @@ const load = async (browser, url, profile) => {
     ...window.__m,
     fcp: performance.getEntriesByName("first-contentful-paint")[0].startTime,
   }))
+  // When the biggest picture on the first screen arrived at full quality.
+  const photo = await page.evaluate(() => {
+    const area = img => {
+      const r = img.getBoundingClientRect()
+      const w = Math.min(r.right, innerWidth) - Math.max(r.left, 0)
+      const h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)
+      return Math.max(w, 0) * Math.max(h, 0)
+    }
+    // Ties (stacked slides) go to the first, which is the one on top at load.
+    const [main] = [...document.images]
+      .filter(i => i.currentSrc.startsWith("https:") && area(i) > 40000)
+      .sort((a, b) => area(b) - area(a))
+    return main && performance.getEntriesByName(main.currentSrc)[0].responseEnd
+  })
   await context.close()
-  return { ...measured, load: loaded, form, ...bytes }
+  return { ...measured, photo, load: loaded, form, ...bytes }
 }
 
 const median = values => values.sort((a, b) => a - b)[values.length >> 1]
@@ -177,7 +191,7 @@ const run = async () => {
   const seconds = v => (v === undefined ? "-" : (v / 1000).toFixed(2))
   const kb = v => Math.round(v / 1000)
   console.log(
-    "device  page             site    FCP   LCP   load  form  block(ms) CLS    reqs  total kB  JS kB  image kB",
+    "device  page             site    FCP   LCP photo   load  form  block(ms) CLS    reqs  total kB  JS kB  image kB",
   )
   for (const device of Object.keys(PROFILES))
     for (const url of PAGES)
@@ -190,6 +204,7 @@ const run = async () => {
             site.padEnd(6),
             seconds(r.fcp).padStart(5),
             seconds(r.lcp).padStart(5),
+            seconds(r.photo).padStart(5),
             seconds(r.load).padStart(6),
             seconds(r.form).padStart(5),
             String(Math.round(r.blocking)).padStart(9),

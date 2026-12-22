@@ -13,7 +13,7 @@ const { image, alt, title, subtitle } = Astro.props
 ---
 
 <div class="hero">
-  <Picture src={image} alt={alt} style="max-height: 800px; min-height: 500px" eager />
+  <Picture src={image} alt={alt} style="max-height: 800px; min-height: 500px" eager priority="high" />
   <div class="overlay">
     <PageGutter>
       <h1 class="title" data-hero-title>{title}</h1>

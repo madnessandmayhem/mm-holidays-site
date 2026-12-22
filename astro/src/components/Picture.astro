@@ -11,6 +11,7 @@ interface Props {
   class?: string
   style?: string
   eager?: boolean
+  priority?: "high" | "low"
 }
 
 const {
@@ -20,6 +21,7 @@ const {
   class: className,
   style,
   eager = false,
+  priority,
 } = Astro.props
 
 const full = layout === "full"
@@ -81,6 +83,7 @@ const placeholder = full
       height={full ? undefined : frame.height}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
+      fetchpriority={priority}
       decoding="async"
       // Resized copies are rounded to whole pixels; keep the source's shape.
       style={full ? undefined : `aspect-ratio: ${frame.width} / ${frame.height}`}

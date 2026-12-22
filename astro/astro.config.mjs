@@ -17,6 +17,8 @@ export default defineConfig({
   site: deployUrl,
   publicDir: "../static",
   integrations: [react()],
+  // The stylesheets are small; inlining them saves a request before first paint.
+  build: { inlineStylesheets: "always" },
   // Gatsby fetched linked pages ahead of time; this keeps navigation as quick.
   prefetch: { prefetchAll: true, defaultStrategy: "viewport" },
   vite: {
