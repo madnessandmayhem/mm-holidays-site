@@ -1,10 +1,7 @@
 [build]
 functions = "./functions"
 
-# Temporary: capture the Gatsby build output, to see why it fails on Netlify.
+# Temporary: does the Gatsby plugin pass with a plain build command?
 [context."claude/wonderful-mccarthy-ibx5q0"]
-command = "yarn build > build.log 2>&1; echo exit $? >> build.log; mkdir -p public; cp build.log public/build-log.txt"
+command = "yarn build"
 publish = "public"
-
-[context."claude/wonderful-mccarthy-ibx5q0".environment]
-NETLIFY_SKIP_GATSBY_BUILD_PLUGIN = "true"
