@@ -1,0 +1,32 @@
+---
+import { getEntry } from "astro:content"
+import { ENABLE_BOOKING } from "../../../src/constants"
+import heroImage from "../../../src/images/bungee_run_2022.jpg"
+import BookingPage from "../components/BookingPage"
+import HeroImage from "../components/HeroImage.astro"
+import Layout from "../layouts/Layout.astro"
+import { socialImage } from "../lib/images"
+import { renderMarkdown } from "../lib/markdown"
+
+const intro = (await getEntry("snippets", "booking/intro"))!
+---
+
+<Layout
+  title="Book"
+  description={intro.data.description}
+  path={intro.data.path}
+  theme="light"
+  ogImage={await socialImage(heroImage)}
+>
+  <HeroImage
+    slot="hero"
+    image={heroImage}
+    alt="A camper on the bungee run at the M+M party."
+    title="Book your place"
+  />
+  <BookingPage client:only="react" introHtml={renderMarkdown(intro.body)}>
+    <p slot="fallback" style="margin-bottom: 5em; margin-top: 1em">
+      {ENABLE_BOOKING ? "Loading the booking form…" : "Bookings will open in January!"}
+    </p>
+  </BookingPage>
+</Layout>

@@ -1,0 +1,58 @@
+---
+import type { ImageMetadata } from "astro"
+import Picture from "./Picture.astro"
+
+interface Props {
+  images: ImageMetadata[]
+  alt: string
+}
+const { images, alt } = Astro.props
+---
+
+<div class="slideshow" data-slideshow>
+  {
+    images.map((image, i) => (
+      <div class:list={["slide", { visible: i === 0 }]}>
+        <Picture
+          src={image}
+          alt={alt}
+          style="max-height: 800px; min-height: 500px; height: 100%"
+          eager={i === 0}
+        />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  for (const slideshow of document.querySelectorAll("[data-slideshow]")) {
+    const slides = [...slideshow.children]
+    let count = 0
+    setInterval(() => {
+      count += 1
+      slides.forEach((slide, i) => slide.classList.toggle("visible", i === count % slides.length))
+    }, 3000)
+  }
+</script>
+
+<style>
+  .slideshow {
+    position: relative;
+    overflow: hidden;
+  }
+  .slide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    transition: opacity 0.8s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+  }
+  .slide:first-child {
+    position: relative;
+  }
+  .slide.visible {
+    opacity: 1;
+  }
+</style>

@@ -1,0 +1,19 @@
+# For a Netlify site with its "base directory" set to astro/. The booking
+# function lives in ../functions and needs the root dependencies installed.
+[build]
+  command = "(cd .. && yarn install --frozen-lockfile) && yarn build"
+  publish = "dist"
+  functions = "../functions"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

@@ -1,0 +1,89 @@
+---
+// The equivalent of gatsby-plugin-image: "full" fills the width of its parent
+// and keeps the source's shape, "constrained" is never larger than the source.
+import type { ImageMetadata } from "astro"
+import { getImage } from "astro:assets"
+
+interface Props {
+  src: ImageMetadata
+  alt: string
+  layout?: "full" | "constrained"
+  class?: string
+  style?: string
+  eager?: boolean
+}
+
+const {
+  src,
+  alt,
+  layout = "full",
+  class: className,
+  style,
+  eager = false,
+} = Astro.props
+
+const full = layout === "full"
+// Some photos are stored on their side with a rotation flag. Gatsby turned them
+// upright but kept the stored (unrotated) shape, cropping to the busiest part.
+// Do the same, so those photos are framed as they always have been.
+const sideways = (src.orientation ?? 1) >= 5
+const frame = sideways
+  ? { width: src.height, height: src.width }
+  : { width: src.width, height: src.height }
+const breakpoints = full
+  ? [750, 1080, 1366, 1920]
+  : [Math.round(frame.width / 4), Math.round(frame.width / 2)]
+const widths = breakpoints.filter(width => width < frame.width)
+if (!full || frame.width < 1920) widths.push(frame.width)
+const sizes = full ? "100vw" : `(min-width: ${frame.width}px) ${frame.width}px, 100vw`
+
+// Gatsby took the shape from the largest size it generated, in whole pixels.
+const largest = Math.min(frame.width, 1920)
+const ratio = Math.round((largest * frame.height) / frame.width) / largest
+
+// `width` caps the fallback, which would otherwise be the full-size original.
+const shape = (width: number) => ({
+  width,
+  height: Math.round((width * frame.height) / frame.width),
+  ...(sideways && { fit: "cover" as const, position: "attention" }),
+})
+const variant = (format?: "webp") =>
+  getImage({
+    src,
+    ...shape(Math.max(...widths)),
+    widths,
+    sizes,
+    format: format ?? src.format,
+    quality: 90,
+  })
+const webp = await variant("webp")
+const original = await variant()
+// A tiny copy shown, stretched, while the real picture loads.
+const placeholder = full
+  ? await getImage({ src, ...shape(20), format: "webp", quality: 50 })
+  : null
+---
+
+<div
+  class:list={["picture", full ? "picture-full" : "picture-constrained", className]}
+  style={[style, placeholder && `background-image: url(${placeholder.src})`]
+    .filter(Boolean)
+    .join(";")}
+>
+  {full && <div aria-hidden="true" style={`padding-top: ${ratio * 100}%`} />}
+  <picture>
+    <source type="image/webp" srcset={webp.srcSet.attribute} sizes={sizes} />
+    <img
+      src={original.src}
+      srcset={original.srcSet.attribute}
+      sizes={sizes}
+      width={full ? undefined : frame.width}
+      height={full ? undefined : frame.height}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      // Resized copies are rounded to whole pixels; keep the source's shape.
+      style={full ? undefined : `aspect-ratio: ${frame.width} / ${frame.height}`}
+    />
+  </picture>
+</div>

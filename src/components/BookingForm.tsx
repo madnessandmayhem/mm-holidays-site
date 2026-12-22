@@ -388,6 +388,38 @@ const createRequestParams = (values: FormState): Params => {
   }
 }
 
+const Form = styled.form`
+  section h2 {
+    margin-top: 2em;
+  }
+`
+
+const FirstHeading = styled.h2`
+  margin-top: 0 !important;
+  margin-bottom: 0.3em;
+`
+
+const DobRow = styled.div`
+  margin-bottom: 0.5em;
+`
+
+const SpacedParagraph = styled.p`
+  margin-top: 3em;
+`
+
+const SubmitSection = styled.section`
+  margin-top: 3em;
+`
+
+const SubsectionMain = styled.section`
+  padding-left: 1em;
+  border-left: 3px #ddd solid;
+`
+
+const SubsectionTitle = styled(FieldTitle)`
+  font-size: 1em;
+`
+
 // @ts-ignore
 const DobField = styled(Field)`
   border-width: 1px;
@@ -400,6 +432,10 @@ const DobField = styled(Field)`
 
 const Copy = styled.p`
   font-size: 0.9em;
+`
+
+const FirstCopy = styled(Copy)`
+  margin-top: 0;
 `
 
 const TextArea = styled.textarea`
@@ -570,22 +606,15 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
         const displayParentSection = !hideParentSection
         const price = getPrice(inferredCamp, values.gender)
         return (
-          <form
+          <Form
             style={{ marginBottom: "1em" }}
             onSubmit={e => {
               e.preventDefault()
               submitForm()
             }}
-            css={`
-              section h2 {
-                margin-top: 2em;
-              }
-            `}
           >
             <section>
-              <h2 css="margin-top: 0 !important; margin-bottom: 0.3em;">
-                Select your dates
-              </h2>
+              <FirstHeading>Select your dates</FirstHeading>
               <RadioChoices
                 fieldName="campChoice"
                 value={values.campChoice}
@@ -662,7 +691,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
                 type="tel"
               />
               <TextField label="Contact email" name="childEmail" type="email" />
-              <div css="margin-bottom: 0.5em">
+              <DobRow>
                 <label htmlFor="childDobDay">
                   <FieldTitle>Date of birth</FieldTitle>
                 </label>
@@ -685,7 +714,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
                   placeholder="yyyy"
                   style={{ width: "6em" }}
                 />
-              </div>
+              </DobRow>
               <FieldErrorMessage name="childDobDay" />
               <FieldErrorMessage name="childDobMonth" />
               <FieldErrorMessage name="childDobYear" />
@@ -713,10 +742,10 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
                 name="youthGroup"
               />
               <TextField label="Friends with" name="friendsWith" />
-              <Copy css="margin-top: 0">
+              <FirstCopy>
                 We will do our best to ensure your child is with at least one
                 friend listed.
-              </Copy>
+              </FirstCopy>
             </section>
             {displayParentSection && (
               <section>
@@ -837,13 +866,13 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
                   { label: "No", value: "no" },
                 ]}
               />
-              <p css="margin-top: 3em;">
+              <SpacedParagraph>
                 I am happy for M+M Holidays to include my child in a group
                 photograph of their camp (either Max/Madness/Mayhem). This is
                 not shared for publicity purposes. A printed copy is provided to
                 each person in the photograph. I have consulted with my child
                 who also gives permission.
-              </p>
+              </SpacedParagraph>
               <RadioChoices
                 fieldName="groupPhotoPermission"
                 value={values.groupPhotoPermission}
@@ -852,12 +881,12 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
                   { label: "No", value: "no" },
                 ]}
               />
-              <p css="margin-top: 3em;">
+              <SpacedParagraph>
                 I am happy for M+M Holidays to store a photograph of my child
                 for the purpose of identification. This will be destroyed at the
                 end of the holiday. I have consulted with my child who also
                 gives permission.
-              </p>
+              </SpacedParagraph>
               <RadioChoices
                 fieldName="idPhotoPermission"
                 value={values.idPhotoPermission}
@@ -1079,7 +1108,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
                 label="I agree"
               />
             </section>
-            <section css="margin-top: 3em;">
+            <SubmitSection>
               <p>
                 <strong>
                   Please note: by clicking below you are applying for a place at
@@ -1111,8 +1140,8 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
                   .
                 </p>
               )}
-            </section>
-          </form>
+            </SubmitSection>
+          </Form>
         )
       }}
     </Formik>
@@ -1129,10 +1158,10 @@ const Subsection = ({
   children: ReactNode
 }) => {
   return (
-    <section css="padding-left: 1em; border-left: 3px #ddd solid;">
-      <FieldTitle css="font-size: 1em;">{title}</FieldTitle>
+    <SubsectionMain>
+      <SubsectionTitle>{title}</SubsectionTitle>
       <div>{children}</div>
-    </section>
+    </SubsectionMain>
   )
 }
 

@@ -1,0 +1,165 @@
+---
+import "normalize.css"
+import "../styles/global.css"
+
+import site from "../../../src/constants/site.json"
+import defaultImage from "../../../src/images/lasertag_walking.jpg"
+import Footer from "../components/Footer.astro"
+import Header from "../components/Header.astro"
+import PageGutter from "../components/PageGutter.astro"
+import { ICON_SIZES } from "../lib/icons"
+import { socialImage } from "../lib/images"
+
+interface Props {
+  title?: string | null
+  description?: string | null
+  path?: string | null
+  ogImage?: string | null
+  theme?: "light" | "dark" | null
+  applyGutter?: boolean
+  /** For pages whose hero slot may render nothing. */
+  hasHero?: boolean
+}
+
+const { title, description, path, ogImage, theme, applyGutter = true } = Astro.props
+const hasHero = Astro.props.hasHero ?? Astro.slots.has("hero")
+
+const pageTitle = title ? `${title} | ${site.title}` : site.title
+const pageDescription = description ?? site.seoDescription
+const pageImage = `${__DEPLOY_URL__}${ogImage ?? (await socialImage(defaultImage))}`
+const imageAlt = "The M+M Online Logo"
+const iconSizes = ICON_SIZES
+---
+
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="x-ua-compatible" content="ie=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>{pageTitle}</title>
+    <link href="https://fonts.googleapis.com/css?family=Raleway:300,400,500,700" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Changa+One&display=swap" rel="stylesheet" />
+    <meta name="google-site-verification" content="0-r7dUs6bAexlQp3Uu5PN6SCyCqWpOdyuoABMYSkk8k" />
+    <meta name="description" content={pageDescription} />
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:type" content="website" />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:image" content={pageImage} />
+    {path && <meta property="og:url" content={`${__DEPLOY_URL__}${path}`} />}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@madnesandmayhem" />
+    <meta name="twitter:creator" content="@madnesandmayhem" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={pageImage} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <meta name="og:image:alt" content={imageAlt} />
+
+    <meta name="theme-color" content="#fff" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" />
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="anonymous" />
+    {
+      iconSizes.map(size => (
+        <link rel="apple-touch-icon" sizes={`${size}x${size}`} href={`/icons/icon-${size}x${size}.png`} />
+      ))
+    }
+  </head>
+  <body>
+    <div class="layout">
+      <div class="blur" data-blur hidden></div>
+      <div class:list={["header-and-hero", { dark: theme === "dark" }]}>
+        <slot name="hero" />
+        <Header theme={theme ?? undefined} overHero={hasHero} />
+      </div>
+      <div class="content">
+        {
+          applyGutter ? (
+            <PageGutter>
+              <slot />
+            </PageGutter>
+          ) : (
+            <div>
+              <slot />
+            </div>
+          )
+        }
+      </div>
+      <Footer />
+    </div>
+
+    <script>
+      // Fade pictures in as they arrive.
+      for (const img of document.querySelectorAll<HTMLImageElement>(".picture img")) {
+        if (img.complete) continue
+        img.dataset.loading = ""
+        const show = () => delete img.dataset.loading
+        img.addEventListener("load", show)
+        img.addEventListener("error", show)
+      }
+    </script>
+    <script>
+      import * as Sentry from "@sentry/browser"
+      if (import.meta.env.PROD) {
+        Sentry.init({ dsn: "https://d49a6e7848074da8b589d375b7c31ad7@sentry.io/1361844" })
+      }
+    </script>
+    {
+      __GA_ID__ && (
+        <script is:inline define:vars={{ id: __GA_ID__ }}>
+          if (!(navigator.doNotTrack == "1" || window.doNotTrack == "1")) {
+            window.ga = window.ga || function () { (ga.q = ga.q || []).push(arguments) }
+            ga.l = +new Date()
+            ga("create", id, "auto")
+            ga("set", "anonymizeIp", true)
+            ga("send", "pageview")
+            var s = document.createElement("script")
+            s.async = true
+            s.src = "https://www.google-analytics.com/analytics.js"
+            document.head.appendChild(s)
+          }
+        </script>
+      )
+    }
+  </body>
+</html>
+
+<style>
+  .layout {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden; /* hack for mobile safari */
+  }
+  .content {
+    position: relative;
+    flex-grow: 1;
+  }
+  .header-and-hero {
+    position: relative;
+    color: white;
+  }
+  .header-and-hero.dark {
+    color: #333;
+  }
+  .blur {
+    position: fixed;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+  }
+  .blur[hidden] {
+    display: none;
+  }
+  @media (min-width: 700px) {
+    .blur {
+      display: none;
+    }
+  }
+</style>

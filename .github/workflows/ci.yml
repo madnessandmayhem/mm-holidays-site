@@ -18,3 +18,31 @@ jobs:
       run: yarn lint
     - name: Test
       run: yarn test
+
+  astro:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .nvmrc
+        cache: yarn
+        cache-dependency-path: |
+          yarn.lock
+          astro/yarn.lock
+    - name: Install shared dependencies
+      run: yarn install --frozen-lockfile
+    - name: Install
+      run: yarn install --frozen-lockfile
+      working-directory: astro
+    - name: Type check
+      run: yarn run check
+      working-directory: astro
+      env:
+        DEPLOY_URL: http://localhost:9000
+    - name: Build
+      run: yarn build
+      working-directory: astro
+      env:
+        DEPLOY_URL: http://localhost:9000

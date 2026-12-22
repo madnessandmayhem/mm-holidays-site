@@ -1,0 +1,74 @@
+---
+import { getEntry } from "astro:content"
+import { ENABLE_BOOKING } from "../../../src/constants"
+import site from "../../../src/constants/site.json"
+import { renderMarkdown } from "../lib/markdown"
+import BookButton from "./BookButton.astro"
+
+const copy = (await getEntry("snippets", "booking-prompt"))!
+---
+
+<div class="prompt">
+  <h2>{copy.data.header}</h2>
+  <div class="paragraph" set:html={renderMarkdown(copy.body)} />
+  <div class="content">
+    <div class="weeks">
+      {
+        site.campWeeks.map(week => (
+          <div class="week">
+            <div class="label">Week {week.week}</div>
+            <span>{week.shortDates}</span>
+          </div>
+        ))
+      }
+    </div>
+    {ENABLE_BOOKING && <BookButton>Book now</BookButton>}
+  </div>
+</div>
+
+<style>
+  .prompt {
+    overflow: auto;
+    padding: 1.8em;
+  }
+  h2 {
+    text-align: center;
+    margin-top: 0;
+  }
+  .paragraph > :global(p) {
+    font-size: 1.2em;
+    margin: 0.2em 0;
+    text-align: center;
+  }
+  .content {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    width: 100%;
+  }
+  .weeks {
+    flex-grow: 1;
+    flex-shrink: 1;
+    padding-right: 1.5em;
+    margin: 0;
+    font-size: 1em;
+  }
+  .week {
+    display: flex;
+    flex-flow: row nowrap;
+    margin: 0.8em 0;
+    font-size: 1.2em;
+    align-items: center;
+  }
+  .label {
+    font-weight: bold;
+    margin-right: 0.8em;
+    flex: 0 0 auto;
+  }
+  @media (max-width: 500px) {
+    .week {
+      flex-flow: column nowrap;
+      align-items: flex-start;
+    }
+  }
+</style>
