@@ -1,7 +1,8 @@
 [build]
 functions = "./functions"
 
-# Temporary: does the Gatsby plugin pass with a plain build command?
-[context."claude/wonderful-mccarthy-ibx5q0"]
-command = "yarn build"
-publish = "public"
+[build.environment]
+# Netlify's settings switch on its Gatsby plugin, which fails on this repo now
+# that it also holds the Astro site. Every page is built in advance, so Gatsby
+# doesn't need it.
+NETLIFY_SKIP_GATSBY_BUILD_PLUGIN = "true"
