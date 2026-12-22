@@ -1,0 +1,257 @@
+---
+import { ENABLE_BOOKING } from "../../../src/constants"
+import logoBlack from "../../../src/images/logo_black.png"
+import logoWhite from "../../../src/images/logo_white.png"
+import PageGutter from "./PageGutter.astro"
+import Picture from "./Picture.astro"
+
+interface Props {
+  theme?: "light" | "dark"
+  overHero: boolean
+}
+const { theme = "dark", overHero } = Astro.props
+
+const links: Array<{ link: string; label: string; sublabel?: string; accent?: boolean }> = [
+  { link: "/about", label: "About us" },
+  { link: "/max", label: "Max", sublabel: "9-11" },
+  { link: "/madness", label: "Madness", sublabel: "12-14" },
+  { link: "/mayhem", label: "Mayhem", sublabel: "15-18" },
+  { link: "/safeguarding", label: "Safeguarding" },
+  { link: "/contact", label: "Contact" },
+  ...(ENABLE_BOOKING ? [{ link: "/booking", label: "Book", accent: true }] : []),
+]
+---
+
+<div class:list={["header-container", { "over-hero": overHero }]}>
+  <div class:list={["header", theme, { shadows: overHero }]} data-header>
+    <header class="top-bar">
+      <PageGutter>
+        <div class="row">
+          <a href="/">
+            <div class="logo">
+              {
+                theme === "light" && (
+                  <span class="logo-white">
+                    <Picture src={logoWhite} alt="The M+M logo" layout="constrained" eager />
+                  </span>
+                )
+              }
+              <span class:list={["logo-black", { hidden: theme === "light" }]}>
+                <Picture src={logoBlack} alt="The M+M logo" layout="constrained" eager />
+              </span>
+            </div>
+          </a>
+          <nav>
+            {
+              links.map(({ link, label, sublabel, accent }) =>
+                accent ? (
+                  <a class="nav-link accent" href={link}>
+                    {label}
+                  </a>
+                ) : (
+                  <a class="nav-link" href={link}>
+                    <div class="nav-label">
+                      {label}
+                      {sublabel && <div class="sublabel">{sublabel}</div>}
+                    </div>
+                  </a>
+                ),
+              )
+            }
+          </nav>
+          <button type="button" class="menu-button" aria-expanded="false">Menu</button>
+        </div>
+      </PageGutter>
+    </header>
+    <div>
+      <div class="mobile-menu" hidden>
+        <PageGutter>
+          <div class="mobile-links">
+            {
+              links.map(({ link, label, sublabel }) => (
+                <a class="mobile-link" href={link}>
+                  {label}
+                  {sublabel && <div class="mobile-sublabel">Age {sublabel}</div>}
+                </a>
+              ))
+            }
+          </div>
+        </PageGutter>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]")
+  const button = header?.querySelector<HTMLButtonElement>(".menu-button")
+  const menu = header?.querySelector<HTMLElement>(".mobile-menu")
+  button?.addEventListener("click", () => {
+    const expanded = button.getAttribute("aria-expanded") !== "true"
+    button.setAttribute("aria-expanded", String(expanded))
+    header!.classList.toggle("expanded", expanded)
+    menu!.hidden = !expanded
+    document
+      .querySelector<HTMLElement>("[data-blur]")
+      ?.toggleAttribute("hidden", !expanded)
+  })
+</script>
+
+<style>
+  .header-container {
+    position: relative;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+  .header-container.over-hero {
+    position: absolute;
+  }
+  .header {
+    position: relative;
+    z-index: 5;
+    color: white;
+  }
+  .header.dark {
+    color: #333;
+  }
+  .header.expanded {
+    color: #333;
+    background-color: white;
+  }
+  .top-bar {
+    top: 0;
+    width: 100%;
+    padding-top: 0.5rem;
+  }
+  .shadows:not(.expanded) .top-bar {
+    background: linear-gradient(to top, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2));
+  }
+  .row {
+    width: 100%;
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    justify-content: space-between;
+    overflow-x: visible;
+    position: relative;
+  }
+  .logo {
+    width: 130px;
+    padding: 10px 0;
+  }
+  .logo-black.hidden {
+    display: none;
+  }
+  .expanded .logo-black.hidden {
+    display: inline;
+  }
+  .expanded .logo-white {
+    display: none;
+  }
+  nav {
+    flex-shrink: 1;
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    align-items: center;
+    overflow-x: visible;
+  }
+  .shadows nav {
+    text-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+  }
+  .nav-link {
+    display: block;
+    margin-left: 0.8em;
+    padding: 1em;
+    color: currentColor;
+    font-weight: bold;
+    text-decoration: none;
+    text-align: center;
+    flex-shrink: 1;
+    flex-grow: 0;
+  }
+  @media (hover: hover), (-moz-touch-enabled: 0) {
+    .nav-link:hover,
+    .mobile-link:hover {
+      text-decoration: underline;
+    }
+  }
+  @media (max-width: 1000px) {
+    .nav-link {
+      margin-left: 0;
+      padding: 1em 0.7em;
+    }
+    .logo {
+      width: 80px;
+    }
+  }
+  .nav-link.accent {
+    background-color: white;
+    color: #333;
+    padding: 0.8em 1.1em;
+    margin-left: 0.8em;
+    border-radius: 1.3em;
+    text-shadow: none;
+  }
+  .nav-label {
+    position: relative;
+  }
+  .sublabel {
+    text-decoration: inherit;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    text-align: center;
+    transform: translateY(100%);
+    position: absolute;
+    font-size: 0.8em;
+    font-weight: 500;
+  }
+  .menu-button {
+    color: inherit;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2em;
+    font-weight: 600;
+  }
+  @media (min-width: 700px) {
+    .menu-button,
+    .mobile-menu {
+      display: none;
+    }
+  }
+  @media (max-width: 700px) {
+    nav {
+      display: none;
+    }
+  }
+  .mobile-menu {
+    background-color: white;
+    position: absolute;
+    width: 100%;
+  }
+  .mobile-menu[hidden] {
+    display: none;
+  }
+  .mobile-links {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-flow: column nowrap;
+    padding: 1em 0;
+  }
+  .mobile-link {
+    display: block;
+    flex-grow: 0;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 2em;
+    padding: 0.5em;
+    text-decoration: none;
+  }
+  .mobile-sublabel {
+    font-size: 0.7em;
+  }
+</style>

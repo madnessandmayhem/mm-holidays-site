@@ -1,0 +1,94 @@
+---
+// Every Markdown file with a `path`: camp profiles and plain pages.
+import { getCollection, type CollectionEntry } from "astro:content"
+import CampDatesCTA from "../components/CampDatesCTA.astro"
+import HeroImage from "../components/HeroImage.astro"
+import PageGutter from "../components/PageGutter.astro"
+import RemarkText from "../components/RemarkText.astro"
+import Layout from "../layouts/Layout.astro"
+import { socialImage } from "../lib/images"
+import { renderMarkdown } from "../lib/markdown"
+
+export const getStaticPaths = async () =>
+  (await getCollection("pages")).map(entry => ({
+    params: { page: entry.data.path.replace(/^\//, "") },
+    props: { entry },
+  }))
+
+const { entry } = Astro.props as { entry: CollectionEntry<"pages"> }
+const { path, title, description, template, ages, price, hero, heroAltText, theme } = entry.data
+const isCamp = template === "CAMP_PROFILE"
+const html = renderMarkdown(entry.body)
+---
+
+<Layout
+  title={title}
+  description={description}
+  path={path}
+  hasHero={hero != null}
+  ogImage={hero && (await socialImage(hero))}
+  theme={isCamp ? "light" : hero ? theme : null}
+>
+  {
+    hero && (
+      <Fragment slot="hero">
+        <HeroImage
+          image={hero}
+          alt={heroAltText ?? ""}
+          title={title}
+          subtitle={isCamp ? `Age ${ages}` : undefined}
+        >
+          {isCamp && (
+            <div class="hero-dates">
+              <PageGutter>
+                <CampDatesCTA campName={title} price={price!} shadows />
+              </PageGutter>
+            </div>
+          )}
+        </HeroImage>
+      </Fragment>
+    )
+  }
+  {
+    isCamp ? (
+      <>
+        <section class="body-dates">
+          <CampDatesCTA campName={title} price={price!} shadows={false} />
+        </section>
+        <RemarkText html={html} />
+      </>
+    ) : (
+      <section>
+        {!hero && <h1>{title}</h1>}
+        <RemarkText html={html} />
+      </section>
+    )
+  }
+</Layout>
+
+<style>
+  .hero-dates {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.8));
+    padding-top: 7rem;
+    padding-bottom: 1rem;
+    font-size: 1.6rem;
+  }
+  .body-dates {
+    margin: 1em 0;
+    font-size: 1.4rem;
+  }
+  @media (max-width: 1000px) {
+    .hero-dates {
+      display: none;
+    }
+  }
+  @media (min-width: 1000px) {
+    .body-dates {
+      display: none;
+    }
+  }
+</style>

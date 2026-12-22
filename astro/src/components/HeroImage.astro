@@ -1,0 +1,61 @@
+---
+import type { ImageMetadata } from "astro"
+import PageGutter from "./PageGutter.astro"
+import Picture from "./Picture.astro"
+
+interface Props {
+  image: ImageMetadata
+  alt: string
+  title: string
+  subtitle?: string
+}
+const { image, alt, title, subtitle } = Astro.props
+---
+
+<div class="hero">
+  <Picture src={image} alt={alt} style="max-height: 800px; min-height: 500px" eager priority="high" />
+  <div class="overlay">
+    <PageGutter>
+      <h1 class="title" data-hero-title>{title}</h1>
+      {subtitle && <div class="subtitle">{subtitle}</div>}
+    </PageGutter>
+  </div>
+  <slot />
+</div>
+
+<style>
+  .hero {
+    position: relative;
+  }
+  .overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    flex-flow: column nowrap;
+    justify-content: center;
+    align-items: center;
+  }
+  .title {
+    font-size: 6rem;
+    text-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+    margin-bottom: 0;
+    text-align: center;
+  }
+  .subtitle {
+    font-size: 3rem;
+    text-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    font-weight: 600;
+    text-align: center;
+  }
+  @media (max-width: 500px) {
+    .title {
+      font-size: 4rem;
+    }
+    .subtitle {
+      font-size: 2rem;
+    }
+  }
+</style>

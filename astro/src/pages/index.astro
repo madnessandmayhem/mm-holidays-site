@@ -1,0 +1,265 @@
+---
+import { getCollection, getEntry } from "astro:content"
+import { ENABLE_BOOKING } from "../../../src/constants"
+import slide1 from "../../../src/images/_DSC1528.jpeg"
+import slide2 from "../../../src/images/DSC06420.jpeg"
+import slide3 from "../../../src/images/DSC05753.jpeg"
+import facebook from "../../../src/images/facebook.svg"
+import slide4 from "../../../src/images/high_ropes.jpg"
+import instagram from "../../../src/images/instagram.svg"
+import shareImage from "../../../src/images/max_tug_of_war.jpg"
+import FooterBookingPrompt from "../components/FooterBookingPrompt.astro"
+import HeroBookingPrompt from "../components/HeroBookingPrompt.astro"
+import HomepageFeature from "../components/HomepageFeature.astro"
+import PageGutter from "../components/PageGutter.astro"
+import RemarkText from "../components/RemarkText.astro"
+import Slideshow from "../components/Slideshow.astro"
+import Layout from "../layouts/Layout.astro"
+import { socialImage } from "../lib/images"
+import { renderMarkdown } from "../lib/markdown"
+
+const VIDEO_ID = "-3W1au4cHyo"
+const intro = (await getEntry("snippets", "home/intro"))!
+const sections = (await getCollection("homeSections")).sort((a, b) => a.data.order - b.data.order)
+const socials = [
+  {
+    href: "https://www.instagram.com/mandmholidays/",
+    icon: instagram,
+    copy: "Follow us on Instagram",
+  },
+  {
+    href: "https://www.facebook.com/Madnessandmayhemholidays/",
+    icon: facebook,
+    copy: "Follow us on Facebook",
+  },
+]
+---
+
+<Layout path="/" theme="light" applyGutter={false} ogImage={await socialImage(shareImage)}>
+  <div class="hero-container" slot="hero">
+    <Slideshow
+      images={[slide1, slide2, slide3, slide4]}
+      alt="The M+M site and available activities."
+    />
+    <div class="hero-label">
+      <div>
+        <PageGutter>
+          <h1>
+            <span class="get-ready">Get ready</span>
+            <br />
+            <span class="best-week">for the best week of the year</span>
+          </h1>
+        </PageGutter>
+      </div>
+    </div>
+    <div class="hero-notice">
+      <HeroBookingPrompt />
+    </div>
+  </div>
+
+  <section class="body-notice">
+    <div class="body-notice-content">
+      <PageGutter>
+        <HeroBookingPrompt />
+      </PageGutter>
+    </div>
+    <div class="rule"><hr /></div>
+  </section>
+  <section>
+    <PageGutter>
+      <RemarkText html={renderMarkdown(intro.body)} />
+      <div class="video">
+        <iframe
+          title="Promo Video"
+          width="560"
+          height="315"
+          src={`https://www.youtube.com/embed/${VIDEO_ID}?&autoplay=1&rel=0&mute=1&modestbranding=1&loop=1&playlist=${VIDEO_ID}&fs=1`}
+          frameborder="0"
+          allow="fullscreen;"
+          referrerpolicy="strict-origin-when-cross-origin"></iframe>
+      </div>
+    </PageGutter>
+  </section>
+  {
+    sections.map(section => (
+      <HomepageFeature
+        image={section.data.image}
+        imageAltText={section.data.imageAltText}
+        title={section.data.title}
+        subtitle={section.data.subtitle}
+        html={renderMarkdown(section.body)}
+      />
+    ))
+  }
+  {
+    ENABLE_BOOKING && (
+      <section>
+        <FooterBookingPrompt />
+      </section>
+    )
+  }
+  <PageGutter>
+    <section class="follow">
+      <div class="follow-links">
+        {
+          socials.map(social => (
+            <a href={social.href} target="_blank" rel="noopener noreferrer">
+              <div class="follow-item">
+                <img src={social.icon.src} alt="" />
+                <div class="follow-copy">{social.copy}</div>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </PageGutter>
+</Layout>
+
+<style>
+  .hero-container {
+    position: relative;
+  }
+  .hero-label {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+  }
+  h1 {
+    color: white;
+    text-shadow: 0 3px 5px rgba(0, 0, 0, 0.5);
+    letter-spacing: 0.05em;
+    opacity: 0.9;
+    padding-bottom: 2em;
+  }
+  .get-ready {
+    text-transform: uppercase;
+    font-size: 1.8em;
+    letter-spacing: 0.05em;
+  }
+  .best-week {
+    font-size: 0.9em;
+    font-family: Raleway;
+    font-weight: bold;
+  }
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(50%);
+    }
+    to {
+      transform: translateY(0%);
+      opacity: 1;
+    }
+  }
+  .hero-notice {
+    position: absolute;
+    bottom: 1em;
+    right: 1em;
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: center;
+    font-size: 0.8rem;
+    width: 500px;
+    background-color: white;
+    color: #333;
+    border-radius: 1em;
+    border-width: 6px;
+    border-color: white;
+    border-style: none;
+    animation: slide-up 0.5s cubic-bezier(0, 0, 0.06, 1.01) 0.3s both;
+  }
+  .body-notice {
+    margin-top: 1em;
+  }
+  .body-notice-content {
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: center;
+    width: 100%;
+    font-size: 0.9rem;
+  }
+  .body-notice-content > :global(*) {
+    width: 70%;
+  }
+  .rule {
+    padding: 0 6em;
+  }
+  hr {
+    border: none;
+    height: 2px;
+    width: 100%;
+    background-color: #333;
+    border-radius: 2px;
+    margin-bottom: 2em;
+  }
+  .video {
+    position: relative;
+    overflow: hidden;
+    max-width: 100%;
+    width: 100%;
+    padding-bottom: 56.25%;
+    height: 0;
+    margin-bottom: 4em;
+  }
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .follow {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .follow-links {
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: flex-start;
+  }
+  .follow a {
+    color: currentColor;
+  }
+  .follow-item {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: center;
+    color: currentColor;
+  }
+  .follow-item img {
+    width: calc(1.5em * 2.7);
+    padding-right: calc(1.5em * 0.8);
+  }
+  .follow-copy {
+    font-weight: 700;
+    font-size: 1.5em;
+  }
+  @media (max-width: 1000px) {
+    h1 {
+      font-size: 3rem;
+    }
+    .hero-notice {
+      display: none;
+    }
+  }
+  @media (min-width: 1000px) {
+    .body-notice {
+      display: none;
+    }
+  }
+  @media (max-width: 700px) {
+    .body-notice-content > :global(*) {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+</style>

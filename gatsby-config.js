@@ -1,6 +1,7 @@
 const { createProxyMiddleware } = require("http-proxy-middleware")
 const dotenv = require("dotenv")
 dotenv.config()
+const site = require("./src/constants/site.json")
 
 const getEnv = name => {
   const value = process.env[name]
@@ -15,24 +16,8 @@ const GA_ID = process.env["GOOGLE_ANALYTICS_ID"]
 
 module.exports = {
   siteMetadata: {
-    title: "M+M Holidays",
-    seoDescription:
-      "M+M is an action-packed holiday week for young people aged 9 to 18. It’s seven days of fun, friends and exploring big ideas from the Christian faith.",
+    ...site,
     baseUrl: getEnv("DEPLOY_URL"),
-    campWeeks: [
-      {
-        week: "1",
-        shortDates: "Sat 24th – Sat 31st July 2027",
-      },
-      {
-        week: "2",
-        shortDates: "Sat 31st July – Sat 7th August 2027",
-      },
-      {
-        week: "3",
-        shortDates: "Sat 7th – Sat 14th August 2027",
-      },
-    ],
   },
   developMiddleware: app => {
     app.use(

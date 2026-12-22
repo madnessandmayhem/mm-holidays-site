@@ -1,0 +1,34 @@
+---
+import { getCollection } from "astro:content"
+import heroImage from "../../../src/images/lasertag_walking.jpg"
+import HeroImage from "../components/HeroImage.astro"
+import RemarkText from "../components/RemarkText.astro"
+import Layout from "../layouts/Layout.astro"
+import { socialImage } from "../lib/images"
+import { renderMarkdown } from "../lib/markdown"
+
+const sections = (await getCollection("about")).sort((a, b) => a.data.order - b.data.order)
+---
+
+<Layout
+  title="About"
+  path="/about"
+  description="The history of M+M and general information about camp."
+  theme="light"
+  ogImage={await socialImage(heroImage)}
+>
+  <HeroImage
+    slot="hero"
+    image={heroImage}
+    alt="Campers playing laser tag in the woods on site."
+    title="About us"
+  />
+  {
+    sections.map(section => (
+      <section>
+        <h1>{section.data.title}</h1>
+        <RemarkText html={renderMarkdown(section.body)} />
+      </section>
+    ))
+  }
+</Layout>

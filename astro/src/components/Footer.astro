@@ -1,0 +1,136 @@
+---
+import { ENABLE_BOOKING } from "../../../src/constants"
+import cciLogo from "../../../src/images/cci_logo.png"
+import logoBlack from "../../../src/images/logo_black.png"
+import PageGutter from "./PageGutter.astro"
+import Picture from "./Picture.astro"
+
+const links = [
+  { name: "Home", path: "/" },
+  { name: "Contact", path: "/contact" },
+  { name: "About us", path: "/about" },
+  { name: "Max", path: "/max" },
+  { name: "Madness", path: "/madness" },
+  { name: "Mayhem", path: "/mayhem" },
+  { name: "Get involved", path: "/get-involved" },
+  { name: "Bursaries", path: "/bursary" },
+  { name: "Privacy policy", path: "/privacy" },
+  { name: "Safeguarding", path: "/safeguarding" },
+  ...(ENABLE_BOOKING ? [{ name: "Book", path: "/booking" }] : []),
+]
+---
+
+<footer>
+  <PageGutter>
+    <div class="grid">
+      <div class="logos">
+        <a href="/" class="small-logo">
+          <Picture src={logoBlack} alt="The M+M logo" layout="constrained" />
+        </a>
+        <a
+          href="https://www.crnet.org.uk"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="small-logo"
+        >
+          <Picture src={cciLogo} alt="Christian Residential Network logo" layout="constrained" />
+        </a>
+      </div>
+      <div class="email">
+        <p>M+M Holidays</p>
+        <a href="mailto:info@madnessandmayhem.org.uk">info@madnessandmayhem.org.uk</a>
+      </div>
+      <div class="bar" aria-hidden="true"></div>
+      <div class="links">
+        {
+          links.map(link => (
+            <div>
+              <a href={link.path}>{link.name}</a>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+    <div class="legal">
+      <div>&copy; M+M Holidays {new Date().getFullYear()}</div>
+      <div class="charity">
+        The Madness and Mayhem Trust CIO is a registered charity no. 1211419 (England and Wales)
+      </div>
+    </div>
+  </PageGutter>
+</footer>
+
+<style>
+  footer {
+    background-color: #e6e6e6;
+    color: #666;
+    padding: 2rem 0;
+    text-align: left;
+  }
+  footer a {
+    color: currentColor;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: auto auto auto 1fr;
+    grid-gap: 1em;
+    grid-template-areas: "logo email bar links";
+    align-items: center;
+  }
+  .logos {
+    grid-area: logo;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75em;
+  }
+  .small-logo {
+    display: block;
+    width: 6em;
+    height: auto;
+    opacity: 0.6;
+  }
+  .email {
+    grid-area: email;
+    align-self: start;
+  }
+  .email p {
+    display: block;
+    font-weight: 700;
+    margin: 0;
+  }
+  .bar {
+    grid-area: bar;
+    width: 3px;
+    border-radius: 6px;
+    background-color: currentColor;
+    align-self: stretch;
+    margin: 1em;
+  }
+  .links {
+    grid-area: links;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(30%, 1fr));
+    grid-gap: 1em;
+    align-items: center;
+  }
+  .legal {
+    text-align: center;
+    margin-top: 2em;
+  }
+  .charity {
+    font-size: 0.8em;
+    margin-top: 0.5em;
+  }
+  @media (max-width: 700px) {
+    .grid {
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        "logo email"
+        "links links";
+    }
+    .bar {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,41 @@
+---
+interface Props {
+  fontSize?: string
+  paddingHorizontal?: string
+}
+const { fontSize = "1.2em", paddingHorizontal = "1em" } = Astro.props
+---
+
+<a
+  href="/booking"
+  class="book-button"
+  style={`font-size: ${fontSize}; padding: 0.8em ${paddingHorizontal}`}
+>
+  <slot />
+</a>
+
+<style>
+  .book-button {
+    display: inline-block;
+    background-color: white;
+    overflow: hidden;
+    text-align: center;
+    white-space: nowrap;
+    min-width: 6em;
+    color: #333;
+    text-decoration: none;
+    font-weight: bold;
+    transition:
+      background-color 400ms,
+      color 400ms,
+      box-shadow 200ms;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border-radius: 0.5em;
+  }
+  .book-button:hover {
+    background-color: #eee;
+  }
+  .book-button:active {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+</style>

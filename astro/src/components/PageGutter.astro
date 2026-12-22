@@ -1,0 +1,22 @@
+<div class="gutter">
+  <div class="gutter-content"><slot /></div>
+</div>
+
+<style>
+  .gutter {
+    display: flex;
+    flex-flow: row nowrap;
+    justify-content: center;
+  }
+  .gutter-content {
+    flex-shrink: 1;
+    flex-grow: 0;
+    flex-basis: 1100px;
+    padding: 0 1.45rem;
+  }
+  @media (max-width: 700px) {
+    .gutter-content {
+      padding: 0 1rem;
+    }
+  }
+</style>

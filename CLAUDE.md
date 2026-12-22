@@ -20,12 +20,16 @@ Pushing is not the end of a task. After every push to a PR branch:
 
 Run `yarn lint` and `yarn test` locally before every push so CI failures are rare.
 
+## Astro port
+
+`astro/` holds an Astro version of the site, not yet deployed (see `astro/README.md`). It shares content, images, constants and the booking form with `src/`. A change to layout or page styles in `src/` must be repeated in `astro/src/`. `tools/parity/run.sh` checks the two still match.
+
 ## Repo notes
 
 - Branch protection requires the `build` CI check to pass before merging to `master`. Do not try to work around it.
 - `ENABLE_BOOKING` in `src/constants/index.ts` controls whether the booking form is shown (`/booking/?preview` always shows it).
 - `GOOGLE_SPREADSHEET_ID` and other secrets are Netlify environment variables, not in the repo.
-- Camp dates live in `campWeeks` in `gatsby-config.js`. The booking form's dates and school-year calculation are in `src/components/BookingForm.tsx` and must be rolled forward each year, along with the "balance due" dates in the form, email and Terms & Conditions.
+- Camp dates live in `campWeeks` in `src/constants/site.json`. The booking form's dates and school-year calculation are in `src/components/BookingForm.tsx` and must be rolled forward each year, along with the "balance due" dates in the form, email and Terms & Conditions.
 
 ## Tests
 
