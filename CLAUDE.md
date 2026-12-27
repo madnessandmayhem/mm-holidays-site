@@ -29,7 +29,8 @@ Run `yarn lint` and `yarn test` locally before every push so CI failures are rar
 
 ## Tests
 
+- Server tests for `functions/book.ts` live in `tests/server/` (node environment). Google Sheets, SES and Sentry are faked in `tests/support/fakeBackend.ts`; use `theBookingFunction`, `theSpreadsheet`, `theEmailsSent` and `outages` rather than touching mocks directly.
 - Booking form tests live in `tests/booking/` and are written BDD-style: test files read like plain English (`form.fillInEverythingFor(aMadnessBoy())`, `form.submit()`, then assert on `fakeBookingServer.requests`).
 - Never call Testing Library directly in a test file. Add a method to the page object in `tests/support/bookingFormPage.tsx` instead; builders for applicants are in `tests/support/applicants.ts`.
 - The clock is pinned to 4 January 2027 in `tests/setup.ts`. When rolling the form forward a year, update that date and the dates of birth in the age-group tests.
-- `it.failing` tests describe known bugs (see `tests/booking/dateOfBirth.test.tsx`); when the bug is fixed they turn red, so remove `.failing`.
+- To record a known bug in a test, use `it.failing` with a comment explaining it; once the bug is fixed the test turns red, so remove `.failing`.

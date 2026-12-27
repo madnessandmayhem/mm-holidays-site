@@ -93,17 +93,13 @@ describe("Date of birth", () => {
     })
   })
 
-  // Known gap: dates that don't exist are not rejected. A day or month of 0 is
-  // accepted without any error, and "31st February" or "month 13" quietly roll
-  // over into the next month or year. These tests describe the behaviour we
-  // want; `it.failing` keeps CI green until the form is fixed, and will turn red
-  // (prompting removal of `.failing`) once it is.
   describe("dates that do not exist", () => {
-    it.failing.each([
+    it.each([
       ["day 0", "0", "3", "2013"],
       ["month 0", "10", "0", "2013"],
       ["month 13", "10", "13", "2013"],
       ["31st February", "31", "2", "2013"],
+      ["29th February in a non-leap year", "29", "2", "2013"],
     ])("%s is rejected", async (_description, day, month, year) => {
       const form = BookingFormPage.open()
 
@@ -111,9 +107,21 @@ describe("Date of birth", () => {
         withDateOfBirth(aMadnessBoy(), day, month, year),
       )
       await form.submit()
-      await form.waitUntilSubmissionIsFinished()
 
+      await form.seesDateOfBirthError("That date of birth doesn't exist")
       expect(fakeBookingServer.requests).toHaveLength(0)
+    })
+
+    it("still accepts real dates that look unusual, like 29th February in a leap year", async () => {
+      const form = BookingFormPage.open()
+
+      await form.fillInEverythingFor(
+        withDateOfBirth(aMadnessBoy(), "29", "2", "2012"),
+      )
+      await form.submit()
+      await form.seesTheApplicationAccepted()
+
+      expect(fakeBookingServer.requests).toHaveLength(1)
     })
   })
 })

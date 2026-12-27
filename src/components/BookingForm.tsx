@@ -287,12 +287,21 @@ const validateForm = (formState: FormState): FormikErrors<FormState> => {
     errors.childDobYear = "Invalid year"
   }
 
-  // Check if the child is eligible for the selected week
   const dob = newDate(
     formState.childDobYear,
     formState.childDobMonth,
     formState.childDobDay,
   )
+  const dobPartsLookValid =
+    errors.childDobDay === undefined &&
+    errors.childDobMonth === undefined &&
+    errors.childDobYear === undefined
+  if (dob === null && dobPartsLookValid) {
+    // e.g. day 0, month 13 or 31st February
+    errors.childDobDay = "That date of birth doesn't exist"
+  }
+
+  // Check the child is eligible for M+M
   if (dob !== null) {
     const schoolYear = getSchoolYear(dob, 2027)
     const camp = getCampFromSchoolYear(schoolYear)
@@ -441,6 +450,15 @@ const newDate = (year: string, month: string, day: string): Date | null => {
   }
   const dob = parse(`${year}-${month}-${day}`)
   if (isValid(dob) === false) {
+    return null
+  }
+  // date-fns rolls impossible dates over (31st February becomes 3rd March,
+  // month 13 becomes January), so check the date is the one that was typed.
+  if (
+    dob.getFullYear() !== Number(year) ||
+    dob.getMonth() + 1 !== Number(month) ||
+    dob.getDate() !== Number(day)
+  ) {
     return null
   }
   return dob
