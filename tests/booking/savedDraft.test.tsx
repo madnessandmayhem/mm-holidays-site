@@ -1,8 +1,10 @@
 import { BookingFormPage } from "../support/bookingFormPage"
 import { fakeBookingServer } from "../support/fakeBookingServer"
 import { aMadnessBoy } from "../support/applicants"
+import { theBrowser } from "../support/theBrowser"
 
 beforeEach(() => fakeBookingServer.reset())
+afterEach(() => theBrowser.behavesNormallyAgain())
 
 describe("Saved draft", () => {
   it("is saved in the browser as the family type", async () => {
@@ -70,6 +72,69 @@ describe("Saved draft", () => {
       const secondVisit = BookingFormPage.open({ prefilledByThePage: sue })
 
       expect(secondVisit.parentField("First name")).toBe("Tom")
+    })
+  })
+
+  describe("when the browser will not save a draft", () => {
+    it.each([
+      ["blocks storage", () => theBrowser.blocksStorage()],
+      ["has no space left", () => theBrowser.hasNoStorageSpaceLeft()],
+    ])("still takes an application if it %s", async (_why, misbehave) => {
+      misbehave()
+      const form = BookingFormPage.open()
+
+      await form.fillInEverythingFor(aMadnessBoy())
+      await form.submit()
+      await form.seesTheApplicationAccepted()
+
+      expect(fakeBookingServer.requests).toHaveLength(1)
+      expect(fakeBookingServer.lastApplication).toMatchObject({
+        childFirstName: "Joe",
+      })
+    })
+
+    it("still checks the answers before sending them", async () => {
+      theBrowser.hasNoStorageSpaceLeft()
+      const form = BookingFormPage.open()
+
+      await form.submit()
+      await form.seesMessage(/Some fields are invalid/)
+
+      expect(fakeBookingServer.requests).toHaveLength(0)
+    })
+  })
+
+  describe("when the saved draft is corrupt", () => {
+    it.each([
+      '{"childFirstName":"Jo',
+      "",
+      "null",
+      "42",
+      '"Joe"',
+      "[1,2]",
+      '{"childFirstName":null,"childPostcode":7,"campChoice":"9"}',
+    ])("starts from a blank form that works: %s", async draft => {
+      theBrowser.hasASavedDraft(draft)
+      const form = BookingFormPage.open()
+
+      expect(form.childField("Child's first name")).toBe("")
+      expect(form.selectedWeek()).toBe("1")
+      await form.fillInEverythingFor(aMadnessBoy())
+      await form.submit()
+      await form.seesTheApplicationAccepted()
+
+      expect(fakeBookingServer.requests).toHaveLength(1)
+    })
+
+    it("keeps the answers that are still usable", () => {
+      theBrowser.hasASavedDraft(
+        '{"childFirstName":"Joe","childLastName":null,"campChoice":"2"}',
+      )
+      const form = BookingFormPage.open()
+
+      expect(form.childField("Child's first name")).toBe("Joe")
+      expect(form.childField("Child's surname")).toBe("")
+      expect(form.selectedWeek()).toBe("2")
     })
   })
 })
