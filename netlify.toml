@@ -1,14 +1,22 @@
 [build]
+command = "yarn build"
+publish = "dist"
 functions = "./functions"
 
 [build.environment]
-# Netlify's settings switch on its Gatsby plugin, which fails on this repo now
-# that it also holds the Astro site. Every page is built in advance, so Gatsby
-# doesn't need it.
+# Netlify's site settings switch on its Gatsby plugin, which fails this build.
+# Remove this once the plugin has been uninstalled there.
 NETLIFY_SKIP_GATSBY_BUILD_PLUGIN = "true"
 
-# Deploys of this one branch build the Astro site, so it can be tried out.
-# Production and other pull requests still build Gatsby.
-[context."claude/wonderful-mccarthy-ibx5q0"]
-command = "cd astro && yarn install --frozen-lockfile && yarn build && cp netlify-headers dist/_headers"
-publish = "astro/dist"
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"
+
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
