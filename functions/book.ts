@@ -168,8 +168,12 @@ export const handleLogic = async (
       GOOGLE_PRIVATE_KEY,
     )
     const row = columns.map(c => {
-      if (["childHomePhone", "parentMobilePhone"].includes(c.id)) {
-        // ensures it gets formatted as a string in sheets
+      // a leading apostrophe makes sheets store the value as text: phone numbers
+      // keep their leading zero, and answers are never run as formulas
+      if (
+        ["childHomePhone", "parentMobilePhone"].includes(c.id) ||
+        looksLikeAFormula(c.value)
+      ) {
         return `'${c.value}`
       }
       return c.value
@@ -245,6 +249,9 @@ export const handleLogic = async (
     body: "",
   }
 }
+
+const looksLikeAFormula = (value: unknown) =>
+  /^\s*[=+\-@]/.test(String(value ?? ""))
 
 const getSheetsClient = async (
   googleClientEmail: string,

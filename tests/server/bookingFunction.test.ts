@@ -60,6 +60,24 @@ describe("the booking function: a valid application", () => {
     expect(theSpreadsheet.allWrites[0].valueInputOption).toBe("USER_ENTERED")
   })
 
+  it.each(["=1+1", "+1+1", "-1+1", "@SUM(1)", "  =1+1"])(
+    "stores the answer %j as text, not a formula",
+    async answer => {
+      await theBookingFunction.receives(anApplication({ anythingElse: answer }))
+
+      const row = theSpreadsheet.row("Raw Bookings", 2)
+      expect(row).toContain(`'${answer}`)
+      expect(row).not.toContain(answer)
+    },
+  )
+
+  it("shows the answer as it was typed in the camp leader email", async () => {
+    await theBookingFunction.receives(anApplication({ anythingElse: "=1+1" }))
+
+    const [email] = theEmailsSent.to("bookings@madnessandmayhem.org.uk")
+    expect(email.html).toContain("<br/>=1+1</p>")
+  })
+
   it("puts the applicant's details in the row", async () => {
     await theBookingFunction.receives(
       anApplication({ campChoice: "2", childFirstName: "Joe" }),
