@@ -10,11 +10,12 @@ import {
   theEmailsSent,
   theSpreadsheet,
 } from "../support/fakeBackend"
+import { everythingIn, theLogs } from "../support/theLogs"
 
 beforeEach(() => {
   resetFakeBackend()
   theBookingFunction.isConfigured()
-  jest.spyOn(console, "log").mockImplementation(() => undefined)
+  theLogs.areRecorded()
 })
 
 afterEach(() => {
@@ -307,5 +308,74 @@ describe("the booking function: monitoring", () => {
     expect(sentry.initialisedWith).toEqual([
       { dsn: "https://sentry.example/1" },
     ])
+  })
+})
+
+describe("the booking function: keeping personal details private", () => {
+  const PERSONAL_DETAILS = {
+    childFirstName: "Josephine",
+    childLastName: "Privately",
+    childAddressLine1: "99 Secret Street",
+    childPhone: "07700 900999",
+    childEmail: "josephine@example.com",
+    parentFirstName: "Susannah",
+    parentEmail: "susannah@example.com",
+    medicalIssues: "Carries an epipen",
+    behaviouralNeeds: "Anxious in crowds",
+  }
+
+  const expectNothingPersonalWasRecorded = () => {
+    const recorded = theLogs.text + everythingIn(sentry.errorsReported)
+    Object.values(PERSONAL_DETAILS).forEach(detail =>
+      expect(recorded).not.toContain(detail),
+    )
+  }
+
+  it("logs nothing personal when a booking succeeds", async () => {
+    await theBookingFunction.receives(anApplication(PERSONAL_DETAILS))
+
+    expect(theLogs.text).toContain("handling booking")
+    expectNothingPersonalWasRecorded()
+  })
+
+  it("reports only the kind of error when the sheet refuses the row", async () => {
+    outages.googleSheetsRefusesNewRows()
+
+    await theBookingFunction.receives(anApplication(PERSONAL_DETAILS))
+
+    const summary = "Failed to append row to google sheet: GaxiosError 503"
+    expect(theLogs.text).toContain(summary)
+    expect(sentry.errorsReported).toEqual([
+      expect.objectContaining({ message: summary }),
+    ])
+    expectNothingPersonalWasRecorded()
+  })
+
+  it.each([
+    ["the family's", PERSONAL_DETAILS.parentEmail],
+    ["the leaders'", "bookings@madnessandmayhem.org.uk"],
+  ])("reports nothing personal when %s email fails", async (_who, address) => {
+    outages.emailsToAddressFail(address)
+
+    await theBookingFunction.receives(anApplication(PERSONAL_DETAILS))
+
+    expect(sentry.errorsReported).toHaveLength(1)
+    expectNothingPersonalWasRecorded()
+  })
+
+  it("reports nothing personal when the request is garbled", async () => {
+    await theBookingFunction.receivesBody(PERSONAL_DETAILS.medicalIssues)
+
+    expect(theLogs.text).toContain("Could not handle booking: SyntaxError")
+    expect(sentry.errorsReported).toHaveLength(1)
+    expectNothingPersonalWasRecorded()
+  })
+
+  it("still says which environment variable is missing", async () => {
+    theBookingFunction.missingEnvironmentVariable("GOOGLE_SPREADSHEET_ID")
+
+    await theBookingFunction.receives(anApplication(PERSONAL_DETAILS))
+
+    expect(theLogs.text).toContain("Could not get envvar GOOGLE_SPREADSHEET_ID")
   })
 })

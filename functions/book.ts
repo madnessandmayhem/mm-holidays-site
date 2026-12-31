@@ -5,6 +5,7 @@ import * as Sentry from "@sentry/serverless"
 import { renderCamperEmail, renderCampLeaderEmail } from "./results/email"
 import { createColumns } from "./results/dataColumns"
 import { appendRow } from "./results/sheets"
+import { reportError, SafeError } from "./results/reportError"
 import type { Handler, HandlerEvent, HandlerResponse } from "@netlify/functions"
 
 dotenv.config()
@@ -12,7 +13,7 @@ dotenv.config()
 const getEnv = (name: string): string => {
   const val = process.env[name]
   if (val === undefined) {
-    throw new Error(`Could not get envvar ${name}`)
+    throw new SafeError(`Could not get envvar ${name}`)
   }
   return val
 }
@@ -86,16 +87,14 @@ export interface Params {
 }
 
 export const handler: Handler = async (event, _context) => {
-  console.log(event)
   try {
     const dsn = getEnv("SENTRY_DSN_BACKEND")
     Sentry.AWSLambda.init({ dsn })
     console.log(new Date().toISOString())
-    console.log("handling event", event.body)
+    console.log("handling booking")
     return await handleLogic(event)
   } catch (err) {
-    console.log("got error", err)
-    Sentry.captureException(err)
+    reportError("Could not handle booking", err)
     return {
       body: "Error submitting. Please try again.",
       statusCode: 500,
@@ -116,7 +115,7 @@ export const handleLogic = async (
   const GOOGLE_CLIENT_EMAIL = getEnv("GOOGLE_CLIENT_EMAIL")
   const GOOGLE_PRIVATE_KEY = JSON.parse(getEnv("GOOGLE_PRIVATE_KEY"))
   if (event.body === null) {
-    throw new Error("Event had empty body")
+    throw new SafeError("Event had empty body")
   }
   const params: Params = JSON.parse(event.body)
 
@@ -178,7 +177,6 @@ export const handleLogic = async (
       }
       return c.value
     })
-    console.log(row)
     await appendRow({
       sheetsClient,
       spreadsheetId: GOOGLE_SPREADSHEET_ID,
@@ -198,9 +196,7 @@ export const handleLogic = async (
       startRow: 2,
     })
   } catch (err) {
-    console.log("failed to append row to google sheet")
-    console.log(err)
-    Sentry.captureException(err)
+    reportError("Failed to append row to google sheet", err)
     return {
       statusCode: 500,
       body: "Could not store booking. Please contact bookings@madnessandmayhem.org.uk",
@@ -220,11 +216,7 @@ export const handleLogic = async (
       toAddresses: [confirmationEmailAddress],
     })
   } catch (err) {
-    // @ts-ignore
-    console.log(err.message)
-    // @ts-ignore
-    console.log("failed to send camper confirmation email", err.message)
-    Sentry.captureException(err)
+    reportError("Failed to send camper confirmation email", err)
   }
 
   try {
@@ -239,9 +231,7 @@ export const handleLogic = async (
       html,
     })
   } catch (err) {
-    console.log(err)
-    console.log("failed to send camp leader notification email")
-    Sentry.captureException(err)
+    reportError("Failed to send camp leader notification email", err)
   }
   console.log("emails sent successfully!")
   return {

@@ -196,42 +196,72 @@ const yearRegex = /^\d\d\d\d$/
 
 const LOCAL_STORAGE_KEY = "bookingform_v1"
 
-const getLocalStorage = (): Storage | null => {
-  if (typeof window === "undefined") {
+// Saving a draft is a nice-to-have. The browser can refuse access to storage
+// (e.g. when cookies are blocked) or run out of space, and the form has to
+// carry on working without a draft when it does.
+const withLocalStorage = <T,>(use: (storage: Storage) => T): T | null => {
+  try {
+    return use(window.localStorage)
+  } catch {
+    // Not reported: the error could quote the draft, which is personal.
     return null
   }
-  if (window.localStorage == null) {
-    return null
-  }
-  return window.localStorage
 }
 
 const dumpToLocalStorage = (state: FormState) => {
-  const localStorage = getLocalStorage()
-  if (localStorage == null) {
-    return
-  }
-  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state))
+  withLocalStorage(storage =>
+    storage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state)),
+  )
 }
 
-const readFromLocalStorage = (): FormState | null => {
-  const localStorage = getLocalStorage()
-  if (localStorage == null) {
-    return null
-  }
-  const stringified = localStorage.getItem(LOCAL_STORAGE_KEY)
-  if (stringified == null) {
-    return null
-  }
-  return JSON.parse(stringified)
-}
+const readFromLocalStorage = (): Partial<FormState> | null =>
+  withLocalStorage(storage => {
+    const draft = JSON.parse(storage.getItem(LOCAL_STORAGE_KEY) ?? "null")
+    return draft === null ? null : keepUsableAnswers(draft)
+  })
 
 const clearLocalStorage = () => {
-  const localStorage = getLocalStorage()
-  if (localStorage == null) {
-    return
+  withLocalStorage(storage => storage.removeItem(LOCAL_STORAGE_KEY))
+}
+
+const YES_NO_OR_UNANSWERED = ["yes", "no", null]
+
+const CHOICES: { [key in keyof FormState]?: Array<unknown> } = {
+  campChoice: ["1", "2", "3"],
+  gender: ["Male", "Female"],
+  parentRelationshipToChild: ["Parent", "Carer", "Leader"],
+  parentAddressSameAsChild: ["yes", "no"],
+  generalPhotoPermission: YES_NO_OR_UNANSWERED,
+  groupPhotoPermission: YES_NO_OR_UNANSWERED,
+  idPhotoPermission: YES_NO_OR_UNANSWERED,
+  paymentAmount: ["Full", "Deposit", null],
+}
+
+// Formik stores what is typed into a number input as a number
+const NUMBER_INPUTS: Array<keyof FormState> = [
+  "childDobDay",
+  "childDobMonth",
+  "childDobYear",
+]
+
+/** Drops anything in a saved draft that the form could not have saved. */
+const keepUsableAnswers = (draft: object): Partial<FormState> => {
+  const blankForm = getInitialState()
+  const isUsable = ([key, value]: [string, unknown]) => {
+    if (!Object.prototype.hasOwnProperty.call(blankForm, key)) {
+      return false
+    }
+    const field = key as keyof FormState
+    const choices = CHOICES[field]
+    if (choices !== undefined) {
+      return choices.includes(value)
+    }
+    return (
+      typeof value === typeof blankForm[field] ||
+      (NUMBER_INPUTS.includes(field) && typeof value === "number")
+    )
   }
-  localStorage.removeItem(LOCAL_STORAGE_KEY)
+  return Object.fromEntries(Object.entries(draft).filter(isUsable))
 }
 
 const validateForm = (formState: FormState): FormikErrors<FormState> => {
@@ -574,7 +604,8 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
       onSubmit={async (values, bag) => {
         Sentry.addBreadcrumb({
           category: "booking",
-          message: `Submitted form ${JSON.stringify(values)}`,
+          // never add the answers: they are personal and medical details
+          message: "Submitted form",
         })
         bag.setSubmitting(true)
         try {
