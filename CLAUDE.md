@@ -21,6 +21,10 @@ Pushing is not the end of a task. After every push to a PR branch:
 
 Run `yarn lint` and `yarn test` locally before every push so CI failures are rare.
 
+## Test changes on a deploy preview
+
+Once a change is pushed, open a pull request (no need to ask) and test it on its Netlify deploy preview. For booking changes, submit a test application with a `TEST` first name and `success@simulator.amazonses.com` as the email. It writes to the real spreadsheet and emails camp leaders, so keep it to what the change needs and say which rows to delete.
+
 ## Repo notes
 
 - Branch protection requires the `build` CI check to pass before merging to `master`. Do not try to work around it.
