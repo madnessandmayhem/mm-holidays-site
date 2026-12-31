@@ -1,12 +1,21 @@
 import React, { useState, FC, ReactNode, useMemo } from "react"
 import { Formik, FormikErrors, Field } from "formik"
 import styled from "styled-components"
-import { parse, isValid, differenceInYears } from "date-fns"
+import { differenceInYears } from "date-fns"
 import * as Sentry from "@sentry/browser"
 import fetch from "unfetch"
 
 import TextField from "./TextField"
 import { Params } from "../../functions/book"
+import {
+  dayRegex,
+  getCampFromSchoolYear,
+  getPrice,
+  getSchoolYear,
+  monthRegex,
+  newDate,
+  yearRegex,
+} from "../lib/camps"
 import RadioChoices from "./RadioChoices"
 import {
   GREY_BORDER_COLOUR,
@@ -190,10 +199,6 @@ const getInitialState = (): FormState => ({
   wantBursary: false,
 })
 
-const dayRegex = /^\d\d?$/
-const monthRegex = /^\d\d?$/
-const yearRegex = /^\d\d\d\d$/
-
 const LOCAL_STORAGE_KEY = "bookingform_v1"
 
 // Saving a draft is a nice-to-have. The browser can refuse access to storage
@@ -333,7 +338,7 @@ const validateForm = (formState: FormState): FormikErrors<FormState> => {
 
   // Check the child is eligible for M+M
   if (dob !== null) {
-    const schoolYear = getSchoolYear(dob, 2027)
+    const schoolYear = getSchoolYear(dob)
     const camp = getCampFromSchoolYear(schoolYear)
     if (camp === "Ineligible") {
       errors.childDobYear =
@@ -506,30 +511,6 @@ const SubmitButton: React.FC<{
   color: ${PRIMARY_COLOUR_DARK};
 `
 
-const newDate = (year: string, month: string, day: string): Date | null => {
-  if (
-    yearRegex.test(year) === false ||
-    monthRegex.test(month) === false ||
-    dayRegex.test(day) === false
-  ) {
-    return null
-  }
-  const dob = parse(`${year}-${month}-${day}`)
-  if (isValid(dob) === false) {
-    return null
-  }
-  // date-fns rolls impossible dates over (31st February becomes 3rd March,
-  // month 13 becomes January), so check the date is the one that was typed.
-  if (
-    dob.getFullYear() !== Number(year) ||
-    dob.getMonth() + 1 !== Number(month) ||
-    dob.getDate() !== Number(day)
-  ) {
-    return null
-  }
-  return dob
-}
-
 const calculateAge = (
   year: string,
   month: string,
@@ -539,38 +520,6 @@ const calculateAge = (
   const dob = newDate(year, month, day)
   const age = dob !== null ? differenceInYears(now, dob) : null
   return age
-}
-
-const getSchoolYear = (dob: Date, yearOfCamp: number): number => {
-  let birthYear = dob.getFullYear()
-  if (dob.getMonth() < 8) {
-    birthYear -= 1
-  }
-  // birthYear tells us the academic year they were born in
-  const schoolYear = yearOfCamp - birthYear - 6
-  return schoolYear
-}
-
-type CampType = "Max" | "Madness" | "Mayhem" | "Ineligible"
-
-const getCampFromSchoolYear = (schoolYear: number): CampType => {
-  if (schoolYear >= 4 && schoolYear <= 6) {
-    return "Max"
-  } else if (schoolYear >= 7 && schoolYear <= 9) {
-    return "Madness"
-  } else if (schoolYear >= 10 && schoolYear <= 13) {
-    return "Mayhem"
-  } else {
-    return "Ineligible"
-  }
-}
-
-const getPrice = (camp: CampType | null, gender: "Male" | "Female"): number => {
-  if (camp === null || camp === "Ineligible") {
-    return 320
-  }
-  if (camp === "Mayhem" && gender === "Male") return 255
-  return 320
 }
 
 type SubmitState =
@@ -642,7 +591,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
           values.childDobMonth,
           values.childDobDay,
         )
-        const schoolYear = dob != null ? getSchoolYear(dob, 2027) : null
+        const schoolYear = dob != null ? getSchoolYear(dob) : null
         const inferredCamp =
           schoolYear != null ? getCampFromSchoolYear(schoolYear) : null
         const age = calculateAge(
