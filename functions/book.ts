@@ -161,6 +161,8 @@ export const handleLogic = async (
 
   const columns = createColumns(params)
 
+  // TEMPORARY diagnostic, for a deploy preview only. Do not merge.
+  let step = "authorize"
   try {
     console.log("appending row to google sheet")
     const sheetsClient = await getSheetsClient(
@@ -175,6 +177,7 @@ export const handleLogic = async (
       return c.value
     })
     console.log(row)
+    step = "Raw Bookings"
     await appendRow({
       sheetsClient,
       spreadsheetId: GOOGLE_SPREADSHEET_ID,
@@ -184,6 +187,7 @@ export const handleLogic = async (
       endColumn: "BF",
       startRow: 2,
     })
+    step = "Bookings"
     await appendRow({
       sheetsClient,
       spreadsheetId: GOOGLE_SPREADSHEET_ID,
@@ -200,6 +204,7 @@ export const handleLogic = async (
     return {
       statusCode: 500,
       body: "Could not store booking. Please contact bookings@madnessandmayhem.org.uk",
+      headers: { "x-debug": describe(step, err) },
     }
   }
   const camperFullName = `${params.childFirstName} ${params.childLastName}`
@@ -245,6 +250,16 @@ export const handleLogic = async (
     body: "",
   }
 }
+
+// Enough to identify the fault, with addresses, IDs and keys blanked out.
+const describe = (step: string, err: any): string =>
+  `${step} | ${err?.code ?? err?.response?.status ?? "?"} | ${String(
+    err?.message,
+  )
+    .replace(/\S+@\S+/g, "<email>")
+    .replace(/[A-Za-z0-9_+/=-]{20,}/g, "<redacted>")
+    .replace(/[^\x20-\x7e]+/g, " ")
+    .slice(0, 200)}`
 
 const getSheetsClient = async (
   googleClientEmail: string,
