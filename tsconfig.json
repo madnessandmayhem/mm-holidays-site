@@ -1,29 +1,15 @@
 {
-  "include": ["src", "functions", "tests", "types"],
-  "exclude": [
-    "node_modules/@types/react-native/globals.d.ts",
-    "node_modules/theme-ui/dist/index.d.ts"
+  "extends": "astro/tsconfigs/strict",
+  "include": [
+    ".astro/types.d.ts",
+    "src",
+    "functions",
+    "tests"
   ],
   "compilerOptions": {
-    "target": "es2019",
-    "moduleResolution": "node",
-    "lib": ["dom", "esnext"],
-    "importHelpers": true,
-    "declaration": true,
-    "sourceMap": true,
-    "strict": true,
-    "skipLibCheck": true,
-    "noImplicitAny": true,
-    "strictNullChecks": true,
-    "strictFunctionTypes": true,
-    "strictPropertyInitialization": true,
-    "noImplicitThis": true,
-    "alwaysStrict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "esModuleInterop": true,
-    "jsx": "react"
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "verbatimModuleSyntax": false,
+    "allowJs": false
   }
 }

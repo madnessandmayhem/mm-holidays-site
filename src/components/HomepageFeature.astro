@@ -1,0 +1,61 @@
+---
+import type { ImageMetadata } from "astro"
+import PageGutter from "./PageGutter.astro"
+import Picture from "./Picture.astro"
+import RemarkText from "./RemarkText.astro"
+
+interface Props {
+  image: ImageMetadata
+  imageAltText: string
+  title: string
+  subtitle: string
+  html: string
+}
+const { image, imageAltText, title, subtitle, html } = Astro.props
+---
+
+<section>
+  <div class="image">
+    <Picture src={image} alt={imageAltText} style="max-height: 600px; min-height: 400px" />
+    <div class="extras">
+      <PageGutter>
+        <h2>{title}</h2>
+        <p>{subtitle}</p>
+      </PageGutter>
+    </div>
+  </div>
+  <PageGutter>
+    <div class="description">
+      <RemarkText html={html} />
+    </div>
+  </PageGutter>
+</section>
+
+<style>
+  .image {
+    position: relative;
+    max-height: 600px;
+    min-height: 400px;
+    overflow: hidden;
+  }
+  .extras {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.6));
+  }
+  h2 {
+    color: white;
+    text-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    font-size: 3rem;
+    margin-bottom: 0px;
+  }
+  p {
+    margin-top: 0;
+    color: white;
+  }
+  .description {
+    padding-top: 1em;
+    padding-bottom: 2em;
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+interface Props {
+  html: string
+}
+---
+
+<div class="remark" set:html={Astro.props.html} />
+
+<style>
+  .remark {
+    font-size: 1.3rem;
+  }
+  .remark :global(li) {
+    margin-bottom: 0.5rem;
+    font-size: 1.3rem;
+    font-weight: 300;
+  }
+  @media (max-width: 700px) {
+    .remark :global(li) {
+      font-weight: 400;
+    }
+  }
+</style>

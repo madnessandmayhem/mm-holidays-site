@@ -1,12 +1,13 @@
 # M+M Holidays site
 
-Gatsby (React + TypeScript) marketing/booking site, with the booking handler in `functions/` (Netlify functions) that writes to Google Sheets and sends emails.
+Astro marketing/booking site (the booking form is a React island in TypeScript), with the booking handler in `functions/` (Netlify functions) that writes to Google Sheets and sends emails.
 
 ## Commands
 
-- `yarn lint` – runs `tsc`, ESLint and Prettier checks (including `tests/`). CI runs this; it must pass.
+- `yarn lint` – runs `astro check`, ESLint and Prettier checks (including `tests/`). CI runs this; it must pass.
 - `yarn test` – runs the Jest integration tests in `tests/`. CI runs this too; it must pass.
 - `yarn format` – fixes Prettier formatting. Run it before committing.
+- `yarn dev` – dev server on port 9000.
 - `yarn build` – production build (needs `DEPLOY_URL` set, e.g. `DEPLOY_URL=http://localhost:9000`).
 
 ## Your job after pushing: get the PR green
@@ -25,7 +26,7 @@ Run `yarn lint` and `yarn test` locally before every push so CI failures are rar
 - Branch protection requires the `build` CI check to pass before merging to `master`. Do not try to work around it.
 - `ENABLE_BOOKING` in `src/constants/index.ts` controls whether the booking form is shown (`/booking/?preview` always shows it).
 - `GOOGLE_SPREADSHEET_ID` and other secrets are Netlify environment variables, not in the repo.
-- Camp dates live in `campWeeks` in `gatsby-config.js`. The booking form's dates and school-year calculation are in `src/components/BookingForm.tsx` and must be rolled forward each year, along with the "balance due" dates in the form, email and Terms & Conditions.
+- Camp dates live in `campWeeks` in `src/constants/site.json`. The booking form's dates and school-year calculation are in `src/components/BookingForm.tsx` and must be rolled forward each year, along with the "balance due" dates in the form, email and Terms & Conditions.
 
 ## Tests
 

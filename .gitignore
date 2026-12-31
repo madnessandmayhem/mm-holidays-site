@@ -1,10 +1,10 @@
 # Project dependencies
-.cache
 node_modules
 yarn-error.log
 
-# Build directory
-/public
+# Build output
+/dist
+.astro
 .DS_Store
 
 /functions-dist
