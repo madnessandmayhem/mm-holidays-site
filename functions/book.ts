@@ -5,6 +5,12 @@ import * as Sentry from "@sentry/serverless"
 import { renderCamperEmail, renderCampLeaderEmail } from "./results/email"
 import { createColumns } from "./results/dataColumns"
 import { appendRow } from "./results/sheets"
+import {
+  getCampFromSchoolYear,
+  getPrice,
+  getSchoolYear,
+  newDate,
+} from "../src/lib/camps"
 import { reportError, SafeError } from "./results/reportError"
 import type { Handler, HandlerEvent, HandlerResponse } from "@netlify/functions"
 
@@ -209,6 +215,7 @@ export const handleLogic = async (
       week: params.campChoice,
       camperFullName,
       camperDob: `${params.childDobYear}-${params.childDobMonth}-${params.childDobDay}`,
+      price: priceFor(params),
     })
     await emailClient.sendEmail({
       subject: "Your application for M+M Holidays has been received.",
@@ -238,6 +245,17 @@ export const handleLogic = async (
     statusCode: 200,
     body: "",
   }
+}
+
+/** The full price the booking form showed for this camper. */
+const priceFor = (params: Params): number => {
+  const dob = newDate(
+    params.childDobYear,
+    params.childDobMonth,
+    params.childDobDay,
+  )
+  const camp = dob !== null ? getCampFromSchoolYear(getSchoolYear(dob)) : null
+  return getPrice(camp, params.gender)
 }
 
 const looksLikeAFormula = (value: unknown) =>

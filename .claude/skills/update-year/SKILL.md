@@ -12,7 +12,7 @@ Find every mention: `grep -rnE "20[0-9]{2}" src functions tests` (and the previo
 Easy to miss:
 
 - `functions/results/dataColumns.ts`: `campDate`, used for "age on holiday" in the sheet.
-- `getSchoolYear(dob, YEAR)` appears twice in `BookingForm.tsx`.
+- `src/lib/camps.ts`: `YEAR_OF_CAMP` (used to work out school years) and `getPrice` (used by the form and the confirmation email).
 - Week dates are in both `constants/site.json` and `BookingForm.tsx`.
 - Balance-due date: form, email and Terms & Conditions.
 - Tests: the pinned date in `tests/setup.ts` and dates of birth, including in `tests/support/`.

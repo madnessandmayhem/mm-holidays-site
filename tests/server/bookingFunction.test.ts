@@ -155,6 +155,44 @@ describe("the booking function: emails", () => {
     expect(email.html).toContain("Week 3")
   })
 
+  // the birthdays either side of 1 September decide which camp someone is in
+  it.each([
+    ["a Max boy", "Male", "31/8/2018", 320],
+    ["a Max girl", "Female", "31/8/2018", 320],
+    ["a Madness boy", "Male", "10/3/2013", 320],
+    ["a Madness girl", "Female", "10/3/2013", 320],
+    ["the youngest Madness boy", "Male", "31/8/2015", 320],
+    ["the oldest Madness boy", "Male", "1/9/2012", 320],
+    ["the youngest Mayhem boy", "Male", "31/8/2012", 255],
+    ["the oldest Mayhem boy", "Male", "1/9/2008", 255],
+    ["the youngest Mayhem girl", "Female", "31/8/2012", 320],
+    ["the oldest Mayhem girl", "Female", "1/9/2008", 320],
+  ] as const)(
+    "tells %s (%s, born %s) the full price is £%s",
+    async (_who, gender, dateOfBirth, price) => {
+      const [childDobDay, childDobMonth, childDobYear] = dateOfBirth.split("/")
+
+      await theBookingFunction.receives(
+        anApplication({ gender, childDobDay, childDobMonth, childDobYear }),
+      )
+
+      const [email] = theEmailsSent.to("sue@example.com")
+      expect(email.html).toContain(`<li>Full price: £${price}</li>`)
+    },
+  )
+
+  it.each(["1", "2", "3"] as const)(
+    "tells a Mayhem boy the full price is £255 on Week %s",
+    async campChoice => {
+      await theBookingFunction.receives(
+        anApplication({ campChoice, gender: "Male", childDobYear: "2011" }),
+      )
+
+      const [email] = theEmailsSent.to("sue@example.com")
+      expect(email.html).toContain("<li>Full price: £255</li>")
+    },
+  )
+
   it("sends the confirmation to the young person when there is no parent email", async () => {
     await theBookingFunction.receives(
       anApplication({ parentEmail: "", childEmail: "joe@example.com" }),

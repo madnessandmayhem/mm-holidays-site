@@ -30,7 +30,7 @@ Once a change is pushed, open a pull request (no need to ask) and test it on its
 - Branch protection requires the `build` CI check to pass before merging to `master`. Do not try to work around it.
 - `ENABLE_BOOKING` in `src/constants/index.ts` controls whether the booking form is shown (`/booking/?preview` always shows it).
 - `GOOGLE_SPREADSHEET_ID` and other secrets are Netlify environment variables, not in the repo.
-- Camp dates live in `campWeeks` in `src/constants/site.json`. The booking form's dates and school-year calculation are in `src/components/BookingForm.tsx` and must be rolled forward each year, along with the "balance due" dates in the form, email and Terms & Conditions.
+- Camp dates live in `campWeeks` in `src/constants/site.json`. The booking form's dates are in `src/components/BookingForm.tsx`; the school-year calculation and prices, shared by the form and the confirmation email, are in `src/lib/camps.ts`. These must be rolled forward each year, along with the "balance due" dates in the form, email and Terms & Conditions.
 
 ## Tests
 

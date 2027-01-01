@@ -7,14 +7,15 @@ interface CamperEmailProps {
   week: "1" | "2" | "3"
   camperFullName: string
   camperDob: string
+  price: number
 }
 
 const CamperEmail: FC<CamperEmailProps> = ({
   week,
   camperFullName,
   camperDob,
+  price,
 }) => {
-  const price = 320
   return (
     <body>
       <p>
