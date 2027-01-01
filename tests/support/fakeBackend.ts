@@ -27,6 +27,7 @@ const state = {
   sentryInitialisedWith: [] as Array<unknown>,
   addressesThatFail: new Set<string>(),
   sheetsAreDown: false,
+  sheetsAreReadOnly: false,
   googleAuthorisationFails: false,
 }
 
@@ -37,6 +38,14 @@ const parseRange = (range: string) => {
     .match(/^[A-Z]+(\d+)$/) as RegExpMatchArray
   return { tab, startRow: Number(startRow) }
 }
+
+/** Google's errors carry the request that failed, including its body. */
+const googleError = (message: string, request: unknown) =>
+  Object.assign(new Error(`${message}: ${JSON.stringify(request)}`), {
+    name: "GaxiosError",
+    code: 503,
+    config: { data: request },
+  })
 
 class FakeJWT {
   async authorize() {
@@ -51,7 +60,7 @@ const fakeSheetsClient = () => ({
     values: {
       async get(args: { spreadsheetId: string; range: string }) {
         if (state.sheetsAreDown) {
-          throw new Error("Google Sheets is down")
+          throw googleError("Google Sheets is down", args)
         }
         const { tab, startRow } = parseRange(args.range)
         const rows = state.rows.get(tab) ?? new Map()
@@ -68,8 +77,8 @@ const fakeSheetsClient = () => ({
         resource: { values: Array<Array<string>> }
         valueInputOption: string
       }) {
-        if (state.sheetsAreDown) {
-          throw new Error("Google Sheets is down")
+        if (state.sheetsAreDown || state.sheetsAreReadOnly) {
+          throw googleError("Google Sheets refused the row", args)
         }
         const { tab, startRow } = parseRange(args.range)
         const values = args.resource.values[0]
@@ -167,6 +176,9 @@ export const outages = {
   googleSheetsIsDown() {
     state.sheetsAreDown = true
   },
+  googleSheetsRefusesNewRows() {
+    state.sheetsAreReadOnly = true
+  },
   googleRefusesTheServiceAccount() {
     state.googleAuthorisationFails = true
   },
@@ -183,5 +195,6 @@ export const resetFakeBackend = () => {
   state.sentryInitialisedWith = []
   state.addressesThatFail = new Set()
   state.sheetsAreDown = false
+  state.sheetsAreReadOnly = false
   state.googleAuthorisationFails = false
 }

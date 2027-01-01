@@ -10,11 +10,12 @@ import {
   theEmailsSent,
   theSpreadsheet,
 } from "../support/fakeBackend"
+import { everythingIn, theLogs } from "../support/theLogs"
 
 beforeEach(() => {
   resetFakeBackend()
   theBookingFunction.isConfigured()
-  jest.spyOn(console, "log").mockImplementation(() => undefined)
+  theLogs.areRecorded()
 })
 
 afterEach(() => {
@@ -153,6 +154,44 @@ describe("the booking function: emails", () => {
     expect(email.html).toContain("Joe Webster")
     expect(email.html).toContain("Week 3")
   })
+
+  // the birthdays either side of 1 September decide which camp someone is in
+  it.each([
+    ["a Max boy", "Male", "31/8/2018", 320],
+    ["a Max girl", "Female", "31/8/2018", 320],
+    ["a Madness boy", "Male", "10/3/2013", 320],
+    ["a Madness girl", "Female", "10/3/2013", 320],
+    ["the youngest Madness boy", "Male", "31/8/2015", 320],
+    ["the oldest Madness boy", "Male", "1/9/2012", 320],
+    ["the youngest Mayhem boy", "Male", "31/8/2012", 255],
+    ["the oldest Mayhem boy", "Male", "1/9/2008", 255],
+    ["the youngest Mayhem girl", "Female", "31/8/2012", 320],
+    ["the oldest Mayhem girl", "Female", "1/9/2008", 320],
+  ] as const)(
+    "tells %s (%s, born %s) the full price is £%s",
+    async (_who, gender, dateOfBirth, price) => {
+      const [childDobDay, childDobMonth, childDobYear] = dateOfBirth.split("/")
+
+      await theBookingFunction.receives(
+        anApplication({ gender, childDobDay, childDobMonth, childDobYear }),
+      )
+
+      const [email] = theEmailsSent.to("sue@example.com")
+      expect(email.html).toContain(`<li>Full price: £${price}</li>`)
+    },
+  )
+
+  it.each(["1", "2", "3"] as const)(
+    "tells a Mayhem boy the full price is £255 on Week %s",
+    async campChoice => {
+      await theBookingFunction.receives(
+        anApplication({ campChoice, gender: "Male", childDobYear: "2011" }),
+      )
+
+      const [email] = theEmailsSent.to("sue@example.com")
+      expect(email.html).toContain("<li>Full price: £255</li>")
+    },
+  )
 
   it("sends the confirmation to the young person when there is no parent email", async () => {
     await theBookingFunction.receives(
@@ -307,5 +346,74 @@ describe("the booking function: monitoring", () => {
     expect(sentry.initialisedWith).toEqual([
       { dsn: "https://sentry.example/1" },
     ])
+  })
+})
+
+describe("the booking function: keeping personal details private", () => {
+  const PERSONAL_DETAILS = {
+    childFirstName: "Josephine",
+    childLastName: "Privately",
+    childAddressLine1: "99 Secret Street",
+    childPhone: "07700 900999",
+    childEmail: "josephine@example.com",
+    parentFirstName: "Susannah",
+    parentEmail: "susannah@example.com",
+    medicalIssues: "Carries an epipen",
+    behaviouralNeeds: "Anxious in crowds",
+  }
+
+  const expectNothingPersonalWasRecorded = () => {
+    const recorded = theLogs.text + everythingIn(sentry.errorsReported)
+    Object.values(PERSONAL_DETAILS).forEach(detail =>
+      expect(recorded).not.toContain(detail),
+    )
+  }
+
+  it("logs nothing personal when a booking succeeds", async () => {
+    await theBookingFunction.receives(anApplication(PERSONAL_DETAILS))
+
+    expect(theLogs.text).toContain("handling booking")
+    expectNothingPersonalWasRecorded()
+  })
+
+  it("reports only the kind of error when the sheet refuses the row", async () => {
+    outages.googleSheetsRefusesNewRows()
+
+    await theBookingFunction.receives(anApplication(PERSONAL_DETAILS))
+
+    const summary = "Failed to append row to google sheet: GaxiosError 503"
+    expect(theLogs.text).toContain(summary)
+    expect(sentry.errorsReported).toEqual([
+      expect.objectContaining({ message: summary }),
+    ])
+    expectNothingPersonalWasRecorded()
+  })
+
+  it.each([
+    ["the family's", PERSONAL_DETAILS.parentEmail],
+    ["the leaders'", "bookings@madnessandmayhem.org.uk"],
+  ])("reports nothing personal when %s email fails", async (_who, address) => {
+    outages.emailsToAddressFail(address)
+
+    await theBookingFunction.receives(anApplication(PERSONAL_DETAILS))
+
+    expect(sentry.errorsReported).toHaveLength(1)
+    expectNothingPersonalWasRecorded()
+  })
+
+  it("reports nothing personal when the request is garbled", async () => {
+    await theBookingFunction.receivesBody(PERSONAL_DETAILS.medicalIssues)
+
+    expect(theLogs.text).toContain("Could not handle booking: SyntaxError")
+    expect(sentry.errorsReported).toHaveLength(1)
+    expectNothingPersonalWasRecorded()
+  })
+
+  it("still says which environment variable is missing", async () => {
+    theBookingFunction.missingEnvironmentVariable("GOOGLE_SPREADSHEET_ID")
+
+    await theBookingFunction.receives(anApplication(PERSONAL_DETAILS))
+
+    expect(theLogs.text).toContain("Could not get envvar GOOGLE_SPREADSHEET_ID")
   })
 })

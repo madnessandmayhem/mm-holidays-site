@@ -1,3 +1,4 @@
+import { theErrorReporter } from "../support/theErrorReporter"
 import { BookingFormPage } from "../support/bookingFormPage"
 import { fakeBookingServer } from "../support/fakeBookingServer"
 import { aMadnessBoy } from "../support/applicants"
@@ -52,6 +53,21 @@ describe("Submitting an application", () => {
 
       expect(form.draftSavedInTheBrowser()).toBeNull()
     })
+  })
+
+  it("leaves the family's answers out of error reports", async () => {
+    fakeBookingServer.respondsWith({ status: 500, body: "Boom" })
+    const form = BookingFormPage.open()
+
+    await form.fillInEverythingFor(aMadnessBoy())
+    await form.submit()
+    await form.seesMessage(/Boom/)
+
+    expect(theErrorReporter.everythingSent).toContain("Submitted form")
+    expect(theErrorReporter.everythingSent).toContain("Boom")
+    expect(theErrorReporter.everythingSent).not.toMatch(
+      /Joe|Webster|High Street|example\.com|07700/,
+    )
   })
 
   describe("while waiting for the server", () => {

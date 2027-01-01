@@ -1,12 +1,21 @@
 import React, { useState, FC, ReactNode, useMemo } from "react"
 import { Formik, FormikErrors, Field } from "formik"
 import styled from "styled-components"
-import { parse, isValid, differenceInYears } from "date-fns"
+import { differenceInYears } from "date-fns"
 import * as Sentry from "@sentry/browser"
 import fetch from "unfetch"
 
 import TextField from "./TextField"
 import { Params } from "../../functions/book"
+import {
+  dayRegex,
+  getCampFromSchoolYear,
+  getPrice,
+  getSchoolYear,
+  monthRegex,
+  newDate,
+  yearRegex,
+} from "../lib/camps"
 import RadioChoices from "./RadioChoices"
 import {
   GREY_BORDER_COLOUR,
@@ -190,48 +199,74 @@ const getInitialState = (): FormState => ({
   wantBursary: false,
 })
 
-const dayRegex = /^\d\d?$/
-const monthRegex = /^\d\d?$/
-const yearRegex = /^\d\d\d\d$/
-
 const LOCAL_STORAGE_KEY = "bookingform_v1"
 
-const getLocalStorage = (): Storage | null => {
-  if (typeof window === "undefined") {
+// Saving a draft is a nice-to-have. The browser can refuse access to storage
+// (e.g. when cookies are blocked) or run out of space, and the form has to
+// carry on working without a draft when it does.
+const withLocalStorage = <T,>(use: (storage: Storage) => T): T | null => {
+  try {
+    return use(window.localStorage)
+  } catch {
+    // Not reported: the error could quote the draft, which is personal.
     return null
   }
-  if (window.localStorage == null) {
-    return null
-  }
-  return window.localStorage
 }
 
 const dumpToLocalStorage = (state: FormState) => {
-  const localStorage = getLocalStorage()
-  if (localStorage == null) {
-    return
-  }
-  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state))
+  withLocalStorage(storage =>
+    storage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state)),
+  )
 }
 
-const readFromLocalStorage = (): FormState | null => {
-  const localStorage = getLocalStorage()
-  if (localStorage == null) {
-    return null
-  }
-  const stringified = localStorage.getItem(LOCAL_STORAGE_KEY)
-  if (stringified == null) {
-    return null
-  }
-  return JSON.parse(stringified)
-}
+const readFromLocalStorage = (): Partial<FormState> | null =>
+  withLocalStorage(storage => {
+    const draft = JSON.parse(storage.getItem(LOCAL_STORAGE_KEY) ?? "null")
+    return draft === null ? null : keepUsableAnswers(draft)
+  })
 
 const clearLocalStorage = () => {
-  const localStorage = getLocalStorage()
-  if (localStorage == null) {
-    return
+  withLocalStorage(storage => storage.removeItem(LOCAL_STORAGE_KEY))
+}
+
+const YES_NO_OR_UNANSWERED = ["yes", "no", null]
+
+const CHOICES: { [key in keyof FormState]?: Array<unknown> } = {
+  campChoice: ["1", "2", "3"],
+  gender: ["Male", "Female"],
+  parentRelationshipToChild: ["Parent", "Carer", "Leader"],
+  parentAddressSameAsChild: ["yes", "no"],
+  generalPhotoPermission: YES_NO_OR_UNANSWERED,
+  groupPhotoPermission: YES_NO_OR_UNANSWERED,
+  idPhotoPermission: YES_NO_OR_UNANSWERED,
+  paymentAmount: ["Full", "Deposit", null],
+}
+
+// Formik stores what is typed into a number input as a number
+const NUMBER_INPUTS: Array<keyof FormState> = [
+  "childDobDay",
+  "childDobMonth",
+  "childDobYear",
+]
+
+/** Drops anything in a saved draft that the form could not have saved. */
+const keepUsableAnswers = (draft: object): Partial<FormState> => {
+  const blankForm = getInitialState()
+  const isUsable = ([key, value]: [string, unknown]) => {
+    if (!Object.prototype.hasOwnProperty.call(blankForm, key)) {
+      return false
+    }
+    const field = key as keyof FormState
+    const choices = CHOICES[field]
+    if (choices !== undefined) {
+      return choices.includes(value)
+    }
+    return (
+      typeof value === typeof blankForm[field] ||
+      (NUMBER_INPUTS.includes(field) && typeof value === "number")
+    )
   }
-  localStorage.removeItem(LOCAL_STORAGE_KEY)
+  return Object.fromEntries(Object.entries(draft).filter(isUsable))
 }
 
 const validateForm = (formState: FormState): FormikErrors<FormState> => {
@@ -303,7 +338,7 @@ const validateForm = (formState: FormState): FormikErrors<FormState> => {
 
   // Check the child is eligible for M+M
   if (dob !== null) {
-    const schoolYear = getSchoolYear(dob, 2027)
+    const schoolYear = getSchoolYear(dob)
     const camp = getCampFromSchoolYear(schoolYear)
     if (camp === "Ineligible") {
       errors.childDobYear =
@@ -476,30 +511,6 @@ const SubmitButton: React.FC<{
   color: ${PRIMARY_COLOUR_DARK};
 `
 
-const newDate = (year: string, month: string, day: string): Date | null => {
-  if (
-    yearRegex.test(year) === false ||
-    monthRegex.test(month) === false ||
-    dayRegex.test(day) === false
-  ) {
-    return null
-  }
-  const dob = parse(`${year}-${month}-${day}`)
-  if (isValid(dob) === false) {
-    return null
-  }
-  // date-fns rolls impossible dates over (31st February becomes 3rd March,
-  // month 13 becomes January), so check the date is the one that was typed.
-  if (
-    dob.getFullYear() !== Number(year) ||
-    dob.getMonth() + 1 !== Number(month) ||
-    dob.getDate() !== Number(day)
-  ) {
-    return null
-  }
-  return dob
-}
-
 const calculateAge = (
   year: string,
   month: string,
@@ -509,38 +520,6 @@ const calculateAge = (
   const dob = newDate(year, month, day)
   const age = dob !== null ? differenceInYears(now, dob) : null
   return age
-}
-
-const getSchoolYear = (dob: Date, yearOfCamp: number): number => {
-  let birthYear = dob.getFullYear()
-  if (dob.getMonth() < 8) {
-    birthYear -= 1
-  }
-  // birthYear tells us the academic year they were born in
-  const schoolYear = yearOfCamp - birthYear - 6
-  return schoolYear
-}
-
-type CampType = "Max" | "Madness" | "Mayhem" | "Ineligible"
-
-const getCampFromSchoolYear = (schoolYear: number): CampType => {
-  if (schoolYear >= 4 && schoolYear <= 6) {
-    return "Max"
-  } else if (schoolYear >= 7 && schoolYear <= 9) {
-    return "Madness"
-  } else if (schoolYear >= 10 && schoolYear <= 13) {
-    return "Mayhem"
-  } else {
-    return "Ineligible"
-  }
-}
-
-const getPrice = (camp: CampType | null, gender: "Male" | "Female"): number => {
-  if (camp === null || camp === "Ineligible") {
-    return 320
-  }
-  if (camp === "Mayhem" && gender === "Male") return 255
-  return 320
 }
 
 type SubmitState =
@@ -574,7 +553,8 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
       onSubmit={async (values, bag) => {
         Sentry.addBreadcrumb({
           category: "booking",
-          message: `Submitted form ${JSON.stringify(values)}`,
+          // never add the answers: they are personal and medical details
+          message: "Submitted form",
         })
         bag.setSubmitting(true)
         try {
@@ -611,7 +591,7 @@ const BookingForm: FC<Props> = ({ onComplete, initialState }: Props) => {
           values.childDobMonth,
           values.childDobDay,
         )
-        const schoolYear = dob != null ? getSchoolYear(dob, 2027) : null
+        const schoolYear = dob != null ? getSchoolYear(dob) : null
         const inferredCamp =
           schoolYear != null ? getCampFromSchoolYear(schoolYear) : null
         const age = calculateAge(
